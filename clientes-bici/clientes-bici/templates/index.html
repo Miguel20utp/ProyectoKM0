@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Clientes · Taller de Bicicletas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top">
+    <div class="marca">
+      <svg viewBox="0 0 48 32" aria-hidden="true"><circle cx="9" cy="22" r="8"/><circle cx="39" cy="22" r="8"/><path d="M9 22 18 8h10l11 14M18 8l8 14h13M24 4h8"/></svg>
+      <div><h1>Clientes</h1><p>Taller de bicicletas</p></div>
+    </div>
+    <button class="btn primario" id="btn-nuevo">+ Nuevo cliente</button>
+  </header>
+
+  <main>
+    <section class="barra">
+      <input id="buscar" type="search" placeholder="Buscar por nombre, documento o teléfono…" autocomplete="off">
+      <span class="contador" id="contador"></span>
+    </section>
+
+    <section class="tarjeta">
+      <table>
+        <thead><tr><th>N° Documento</th><th>Nombre</th><th>Teléfono</th><th class="acc"></th></tr></thead>
+        <tbody id="tabla"></tbody>
+      </table>
+      <p class="vacio" id="vacio" hidden>No hay clientes para mostrar.</p>
+    </section>
+  </main>
+
+  <dialog id="modal">
+    <form id="form" method="dialog" autocomplete="off">
+      <h2 id="modal-titulo">Nuevo cliente</h2>
+      <label>N° Documento <input name="documento" inputmode="numeric" required></label>
+      <label>Nombre <input name="nombre" required></label>
+      <label>Teléfono <input name="telefono" inputmode="tel"></label>
+      <p class="error" id="error" role="alert"></p>
+      <div class="botones">
+        <button type="button" class="btn" id="btn-cancelar">Cancelar</button>
+        <button type="submit" class="btn primario">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="confirmar">
+    <h2>¿Eliminar cliente?</h2>
+    <p id="confirmar-texto"></p>
+    <div class="botones">
+      <button class="btn" id="conf-no">Cancelar</button>
+      <button class="btn peligro" id="conf-si">Eliminar</button>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
