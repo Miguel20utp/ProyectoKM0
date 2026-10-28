@@ -3,3 +3,5 @@ clientes-bici.zip
 CLIENTE.xlsm
 clientes-bici.zip
 informes/
+__pycache__/
+*.sqlite3
