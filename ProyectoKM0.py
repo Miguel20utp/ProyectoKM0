@@ -1,14 +1,7 @@
-"""Punto de entrada provisional: prepara el almacenamiento local."""
+"""Punto de entrada de Taller Bicicletas."""
 
-from almacenamiento import AlmacenamientoActividad
-
-
-def main() -> None:
-    # La inicialización crea Documentos\InformesActividad si aún no existe.
-    almacen = AlmacenamientoActividad()
-    ruta_db = almacen.iniciar()
-    print(f"Almacenamiento listo: {ruta_db}")
+from taller_bicicletas.main import main
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
