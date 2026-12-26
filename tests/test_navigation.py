@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from taller_bicicletas.controllers.navigation import SECTIONS
 from taller_bicicletas.views.main_window import MainWindow
@@ -26,3 +26,18 @@ def test_navigation_integrates_all_six_administrative_pages(tmp_path):
     assert sum(isinstance(page, AdminPage) for page in pages) == 6
     assert {page.module for page in pages if isinstance(page, AdminPage)} == {"clientes", "tecnicos", "marcas", "tipos", "repuestos", "bicicletas"}
     window.close(); engine.dispose(); app.processEvents()
+
+
+def test_dashboard_has_six_shortcuts_and_future_sections_are_disabled():
+    app = QApplication.instance() or QApplication([])
+    window = MainWindow()
+    dashboard = window.stack.widget(0)
+    shortcuts = dashboard.findChildren(QPushButton)
+    assert len(shortcuts) == 6
+    assert {button.text() for button in shortcuts} == {
+        "Registrar cliente", "Registrar bicicleta", "Registrar repuesto",
+        "Consultar clientes", "Consultar bicicletas", "Consultar inventario",
+    }
+    assert not window.buttons[7].isEnabled()
+    assert not window.buttons[8].isEnabled()
+    window.close(); app.processEvents()

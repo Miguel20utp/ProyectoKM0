@@ -1,63 +1,90 @@
-"""Ventana principal, navegación y dashboard inicial."""
+"""Ventana principal, navegación y accesos directos del taller."""
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMainWindow, QPushButton,
-                               QStackedWidget, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow, QPushButton,
+    QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
+)
 
 from taller_bicicletas.controllers.navigation import SECTIONS
 from taller_bicicletas.views.admin_pages import AdminPage
+from taller_bicicletas.views.theme import APP_STYLESHEET
+
+MODULES = {
+    "Clientes": "clientes", "Técnicos": "tecnicos", "Bicicletas": "bicicletas",
+    "Repuestos": "repuestos", "Marcas": "marcas", "Tipos de bicicleta": "tipos",
+}
+DESCRIPTIONS = {
+    "Inicio": "Accede rápidamente a las tareas más frecuentes del taller.",
+    "Mantenimientos": "Aquí podrás organizar los trabajos de mantenimiento cuando se habilite esta sección.",
+    "Reportes": "Los informes del taller estarán disponibles en una próxima etapa.",
+    "Respaldos": "Las copias de seguridad estarán disponibles en una próxima etapa.",
+}
 
 
 class MainWindow(QMainWindow):
     def __init__(self, session_factory=None):
         super().__init__()
+        self.session_factory = session_factory
         self.setWindowTitle("Taller Bicicletas | Gestión")
-        self.resize(1200, 760)
-        self.setMinimumSize(880, 580)
-        self.setStyleSheet("""
-            QMainWindow, QWidget#content { background: #f4f6f8; color: #18212b; }
-            QWidget#sidebar { background: #142b3b; }
-            QLabel#brand { color: white; font-size: 19px; font-weight: 700; padding: 18px 12px; }
-            QPushButton#nav { color: #d9e5ec; background: transparent; border: 0; text-align: left;
-                              padding: 12px 14px; border-radius: 7px; font-size: 14px; }
-            QPushButton#nav:hover, QPushButton#nav[active="true"] { background: #25495d; color: white; }
-            QPushButton#primary { background: #23836c; color: white; border: 0; border-radius: 7px; padding: 10px 14px; font-weight: 650; }
-            QPushButton#primary:hover { background: #176b58; }
-            QLabel#title { font-size: 26px; font-weight: 700; }
-            QFrame#card { background: white; border: 1px solid #e1e7ec; border-radius: 10px; }
-        """)
+        self.resize(1366, 820)
+        self.setMinimumSize(1040, 680)
+        self.setStyleSheet(APP_STYLESHEET)
+
         shell = QWidget()
         layout = QHBoxLayout(shell)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         sidebar = QWidget()
         sidebar.setObjectName("sidebar")
-        sidebar.setFixedWidth(248)
-        nav_layout = QVBoxLayout(sidebar)
-        nav_layout.setContentsMargins(14, 12, 14, 18)
-        nav_layout.setSpacing(4)
-        brand = QLabel("🚲  TALLER KM0")
+        sidebar.setFixedWidth(238)
+        side_layout = QVBoxLayout(sidebar)
+        side_layout.setContentsMargins(12, 10, 12, 16)
+        side_layout.setSpacing(3)
+        brand = QLabel("🚲  KM0")
         brand.setObjectName("brand")
-        nav_layout.addWidget(brand)
+        side_layout.addWidget(brand)
+        caption = QLabel("MENÚ PRINCIPAL")
+        caption.setObjectName("nav_caption")
+        side_layout.addWidget(caption)
+
+        nav_scroll = QScrollArea()
+        nav_scroll.setWidgetResizable(True)
+        nav_scroll.setFrameShape(QFrame.NoFrame)
+        nav_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        nav_scroll.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: #202124; }")
+        nav_content = QWidget()
+        nav_content.setObjectName("sidebar")
+        nav_layout = QVBoxLayout(nav_content)
+        nav_layout.setContentsMargins(0, 2, 0, 2)
+        nav_layout.setSpacing(4)
         self.stack = QStackedWidget()
         self.buttons = []
+        self.admin_pages = {}
         for index, (name, icon) in enumerate(SECTIONS):
+            enabled = name not in {"Mantenimientos", "Reportes", "Respaldos"}
             button = QPushButton(f"{icon}   {name}")
             button.setObjectName("nav")
             button.setProperty("active", index == 0)
+            button.setEnabled(enabled)
+            if not enabled:
+                button.setToolTip("Próximamente")
             button.clicked.connect(lambda _checked=False, i=index: self.navigate(i))
             nav_layout.addWidget(button)
             self.buttons.append(button)
-            modules = {"Clientes": "clientes", "Bicicletas": "bicicletas", "Técnicos": "tecnicos",
-                       "Repuestos": "repuestos", "Marcas": "marcas", "Tipos de bicicleta": "tipos"}
+
+            module = MODULES.get(name)
             if index == 0:
                 page = self.dashboard()
-            elif name in modules and session_factory is not None:
-                page = AdminPage(modules[name], session_factory)
+            elif module and session_factory is not None:
+                page = AdminPage(module, session_factory)
+                self.admin_pages[module] = page
             else:
                 page = self.placeholder(name)
             self.stack.addWidget(page)
         nav_layout.addStretch(1)
+        nav_scroll.setWidget(nav_content)
+        side_layout.addWidget(nav_scroll, 1)
         layout.addWidget(sidebar)
         layout.addWidget(self.stack, 1)
         self.setCentralWidget(shell)
@@ -74,61 +101,79 @@ class MainWindow(QMainWindow):
         page = QWidget()
         page.setObjectName("content")
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(42, 36, 42, 36)
+        layout.setContentsMargins(38, 32, 38, 32)
         title = QLabel(name)
         title.setObjectName("title")
+        description = QLabel(DESCRIPTIONS.get(name, "Consulta la información de esta sección."))
+        description.setObjectName("subtitle")
+        description.setWordWrap(True)
         layout.addWidget(title)
-        hint = QLabel("Módulo preparado para las siguientes fases de desarrollo.")
-        hint.setStyleSheet("color: #647481; font-size: 15px; margin-top: 8px")
-        layout.addWidget(hint)
+        layout.addWidget(description)
         layout.addStretch(1)
         return page
 
-    @staticmethod
-    def dashboard() -> QWidget:
+    def dashboard(self) -> QWidget:
         page = QWidget()
         page.setObjectName("content")
         layout = QVBoxLayout(page)
-        layout.setContentsMargins(42, 36, 42, 36)
+        layout.setContentsMargins(38, 32, 38, 30)
         layout.setSpacing(18)
-        eyebrow = QLabel("PANEL DE CONTROL")
-        eyebrow.setStyleSheet("color: #23836c; font-size: 11px; font-weight: 700; letter-spacing: 1px")
-        title = QLabel("Resumen del taller")
+        title = QLabel("Bienvenido a KM0")
         title.setObjectName("title")
-        subtitle = QLabel("Bienvenido. Desde aquí podrás acceder a la operación diaria del taller.")
-        subtitle.setStyleSheet("color: #647481; font-size: 14px")
-        layout.addWidget(eyebrow)
+        subtitle = QLabel("Elige una tarea para comenzar.")
+        subtitle.setObjectName("subtitle")
         layout.addWidget(title)
         layout.addWidget(subtitle)
-        cards = QHBoxLayout()
-        for heading, detail in (("Órdenes activas", "Seguimiento de servicios"),
-                                ("Clientes", "Directorio del taller"),
-                                ("Repuestos", "Inventario disponible")):
-            card = QFrame()
-            card.setObjectName("card")
-            box = QVBoxLayout(card)
-            box.setContentsMargins(20, 18, 20, 18)
-            label = QLabel(heading)
-            label.setStyleSheet("font-size: 16px; font-weight: 650")
-            description = QLabel(detail)
-            description.setStyleSheet("color: #71808c")
-            value = QLabel("—")
-            value.setStyleSheet("font-size: 28px; font-weight: 700; color: #23836c")
-            box.addWidget(label)
-            box.addWidget(value)
-            box.addWidget(description)
-            cards.addWidget(card)
-        layout.addLayout(cards)
-        summary = QFrame()
-        summary.setObjectName("card")
-        summary_layout = QVBoxLayout(summary)
-        summary_layout.setContentsMargins(22, 20, 22, 20)
-        section = QLabel("Actividad reciente")
-        section.setStyleSheet("font-size: 17px; font-weight: 650")
-        summary_layout.addWidget(section)
-        empty = QLabel("Aquí aparecerán las órdenes y novedades recientes cuando se habiliten los módulos.")
-        empty.setStyleSheet("color: #71808c; padding: 18px 0")
-        summary_layout.addWidget(empty)
-        layout.addWidget(summary)
+
+        panel = QFrame()
+        panel.setObjectName("panel")
+        panel_layout = QVBoxLayout(panel)
+        panel_layout.setContentsMargins(22, 20, 22, 22)
+        panel_layout.setSpacing(16)
+        heading = QLabel("Tareas frecuentes")
+        heading.setStyleSheet("font-size: 19px; font-weight: 700; color: #303238;")
+        panel_layout.addWidget(heading)
+        shortcuts = QGridLayout()
+        shortcuts.setSpacing(12)
+        actions = (
+            ("Registrar cliente", "clientes", True),
+            ("Registrar bicicleta", "bicicletas", True),
+            ("Registrar repuesto", "repuestos", True),
+            ("Consultar clientes", "clientes", False),
+            ("Consultar bicicletas", "bicicletas", False),
+            ("Consultar inventario", "repuestos", False),
+        )
+        for position, (label, module, create) in enumerate(actions):
+            button = QPushButton(label)
+            button.setObjectName("shortcut" if create else "secondary")
+            button.setMinimumHeight(64)
+            button.clicked.connect(lambda _checked=False, m=module, c=create: self._open_module(m, c))
+            shortcuts.addWidget(button, position // 3, position % 3)
+        panel_layout.addLayout(shortcuts)
+        layout.addWidget(panel)
+
+        note = QFrame()
+        note.setObjectName("card")
+        note_layout = QVBoxLayout(note)
+        note_layout.setContentsMargins(20, 16, 20, 16)
+        note_title = QLabel("¿Qué puedes hacer?")
+        note_title.setStyleSheet("font-size: 16px; font-weight: 700;")
+        note_text = QLabel("Usa el menú de la izquierda para consultar y administrar clientes, bicicletas, repuestos y catálogos del taller.")
+        note_text.setObjectName("subtitle")
+        note_text.setWordWrap(True)
+        note_layout.addWidget(note_title)
+        note_layout.addWidget(note_text)
+        layout.addWidget(note)
         layout.addStretch(1)
         return page
+
+    def _open_module(self, module: str, create: bool) -> None:
+        page = self.admin_pages.get(module)
+        if page is None:
+            return
+        for index in range(self.stack.count()):
+            if self.stack.widget(index) is page:
+                self.navigate(index)
+                break
+        if create:
+            page.create_record()

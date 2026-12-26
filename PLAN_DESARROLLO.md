@@ -29,7 +29,8 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 | Fase | Alcance | Estado |
 |---|---|---|
 | 1 | Auditoría, arquitectura, infraestructura, almacenamiento, ventana inicial, documentación y pruebas base | **Completada** |
-| 2 | CRUD administrativo: clientes, técnicos, tipos, marcas, repuestos y bicicletas | **Implementada; pruebas automatizadas aprobadas; commit pendiente** |
+| 2 | CRUD administrativo: clientes, técnicos, tipos, marcas, repuestos y bicicletas | **Implementada; pruebas automatizadas aprobadas** |
+| 2.5 | Rediseño visual y experiencia de uso, navegación y componentes comunes | **Implementada; pruebas automatizadas aprobadas** |
 | 3 | Registro y gestión de bicicletas y relaciones con clientes | Pendiente |
 | 4 | Órdenes de mantenimiento y detalles de repuestos, reglas transaccionales | Pendiente |
 | 5 | Consultas, reportes, impresión, importaciones y exportaciones | Pendiente |
@@ -55,3 +56,13 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - Bicicletas permiten elegir cliente, tipo y marca por nombre descriptivo y filtrar por cada relación. Las eliminaciones con dependencias se rechazan por la base de datos.
 - La Fase 3 (mantenimientos y detalles) no se inició.
 - Verificación: `python -m pytest -q` — 8 pruebas aprobadas.
+
+### Fase 2.5 — Rediseño visual y experiencia de uso
+
+- Se incorporó una identidad visual gris, blanca y carbón mediante una hoja de estilos compartida en `views/theme.py`.
+- La ventana principal presenta navegación lateral con etiquetas, selección visible y secciones futuras deshabilitadas. La portada prioriza seis accesos para registrar y consultar clientes, bicicletas y repuestos; no muestra estadísticas inventadas.
+- Las seis páginas administrativas conservan sus operaciones y validaciones. Incluyen descripción, búsqueda visible, tablas legibles, acciones explícitas y formularios con etiquetas cotidianas. Las tablas ocultan identificadores de marca, tipo, repuesto y bicicleta, y mantienen la cédula cuando es útil para identificar personas.
+- Los selectores de bicicleta siguen presentando nombres de cliente, tipo y marca. Los errores inesperados se registran con el sistema de logs y la interfaz muestra un mensaje sencillo.
+- La ventana inicia con tamaño de 1366 × 820 y permite reducirla hasta 1040 × 680; el menú lateral puede desplazarse. Los controles y la tabla se expanden con el área disponible en resoluciones mayores.
+- La base SQLite, los modelos, las relaciones y los datos existentes no se modificaron en esta fase. No se inició la Fase 3.
+- Verificación: `python -m pytest -q` — 9 pruebas aprobadas; inicio de la ventana con seis módulos en modo Qt sin pantalla; módulos compilados con `py_compile`; `git diff --check` sin errores.

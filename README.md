@@ -27,6 +27,12 @@ La primera ejecución crea `Documentos/TallerBicicletas/`, con la base `taller_b
 
 Las secciones de mantenimientos, reportes y respaldos permanecen preparadas para fases posteriores.
 
+## Interfaz de KM0
+
+La ventana usa un menú lateral oscuro y pantallas claras con controles amplios y etiquetas en español. El inicio ofrece accesos directos para registrar y consultar clientes, bicicletas y repuestos. Las páginas administrativas mantienen sus operaciones de crear, buscar, editar y eliminar; las bicicletas muestran listas con nombres de clientes, marcas y tipos. Las tablas ocultan identificadores técnicos que no ayudan en el trabajo diario. Mantenimientos, reportes y respaldos aparecen deshabilitados mientras no estén disponibles.
+
+Para ejecutar la aplicación: `python ProyectoKM0.py`. Para verificar la interfaz y la lógica: `python -m pytest`.
+
 ## Arquitectura
 
 El paquete `taller_bicicletas` separa `core` (configuración, rutas y logging), `database` (motor y sesiones SQLAlchemy), `models`, `repositories`, `services`, `controllers`, `views`, `resources`, `imports`, `exports`, `reports` y `backups`. `services/admin_service.py` implementa reglas y operaciones de catálogos; `views/admin_pages.py` aporta tablas y formularios reutilizables. `ProyectoKM0.py` conserva el punto de entrada.
