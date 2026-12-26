@@ -3,6 +3,7 @@
 import logging
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QFontMetrics
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QDialogButtonBox, QFormLayout, QHBoxLayout, QLabel,
     QLineEdit, QMessageBox, QPushButton, QSpinBox, QDoubleSpinBox,
@@ -31,12 +32,6 @@ class RecordDialog(QDialog):
         self.module, self.session, self.record = module, session, record
         title = CONFIG[module][0]
         self.setWindowTitle(f"Editar {title.lower()}" if record else f"Registrar {title.lower()}")
-        self.setMinimumWidth(460)
-        form = QFormLayout(self)
-        form.setContentsMargins(24, 22, 24, 20)
-        form.setSpacing(13)
-        form.setLabelAlignment(Qt.AlignLeft | Qt.AlignVCenter)
-        self.fields = {}
         specs = {
             "clientes": [("ced_cliente", "Cédula del cliente"), ("nom_cliente", "Nombre completo"), ("cel_cliente", "Número de celular"), ("email_cliente", "Correo electrónico")],
             "tecnicos": [("ced_tecnico", "Cédula del técnico"), ("nom_tecnico", "Nombre completo")],
@@ -45,6 +40,18 @@ class RecordDialog(QDialog):
             "repuestos": [("nom_repuesto", "Nombre del repuesto"), ("precio_unitario", "Precio unitario"), ("stock", "Cantidad disponible")],
             "bicicletas": [("ced_cliente", "Cliente"), ("id_tipo", "Tipo de bicicleta"), ("id_marca", "Marca"), ("col_bici", "Color")],
         }
+        # All administrative modules use this dialog. Reserve enough room for
+        # the longest label and a useful input width before Qt lays it out.
+        labels = [label for _, label in specs[module]]
+        label_width = max(QFontMetrics(self.font()).horizontalAdvance(label) for label in labels) + 12
+        field_min_width = 280
+        self.setMinimumWidth(max(560, label_width + field_min_width + 24 + 48))
+        form = QFormLayout(self)
+        form.setContentsMargins(24, 22, 24, 20)
+        form.setSpacing(13)
+        form.setLabelAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        form.setFieldGrowthPolicy(QFormLayout.ExpandingFieldsGrow)
+        self.fields = {}
         for key, label in specs[module]:
             if module == "bicicletas" and key in ("ced_cliente", "id_tipo", "id_marca"):
                 combo = QComboBox()
@@ -78,7 +85,11 @@ class RecordDialog(QDialog):
                 if module == "tecnicos" and key == "ced_tecnico" and record:
                     widget.setReadOnly(True)
             self.fields[key] = widget
-            form.addRow(label, widget)
+            label_widget = QLabel(label)
+            label_widget.setObjectName("form_label")
+            label_widget.setMinimumWidth(label_width)
+            widget.setMinimumWidth(field_min_width)
+            form.addRow(label_widget, widget)
 
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Save).setText("Guardar")

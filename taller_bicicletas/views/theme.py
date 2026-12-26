@@ -33,4 +33,5 @@ QHeaderView::section { background: #E9EAED; color: #303238; border: 0; border-bo
 QTableWidget::item { padding: 7px; }
 QDialog { background: #F1F2F4; }
 QLabel#form_hint { color: #737780; }
+QLabel#form_label { color: #25272B; padding: 0; }
 """
