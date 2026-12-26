@@ -2,6 +2,9 @@ from PySide6.QtWidgets import QApplication
 
 from taller_bicicletas.controllers.navigation import SECTIONS
 from taller_bicicletas.views.main_window import MainWindow
+from taller_bicicletas.views.admin_pages import AdminPage
+from taller_bicicletas.services.database_service import initialize_storage
+from taller_bicicletas.database.session import make_session_factory
 
 
 def test_navigation_covers_all_sections_and_switches_page():
@@ -13,3 +16,13 @@ def test_navigation_covers_all_sections_and_switches_page():
     assert window.windowTitle() == "Taller Bicicletas | Gestión"
     window.close()
     app.processEvents()
+
+
+def test_navigation_integrates_all_six_administrative_pages(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    engine = initialize_storage(tmp_path / "ui.sqlite3")
+    window = MainWindow(make_session_factory(engine))
+    pages = [window.stack.widget(i) for i in range(window.stack.count())]
+    assert sum(isinstance(page, AdminPage) for page in pages) == 6
+    assert {page.module for page in pages if isinstance(page, AdminPage)} == {"clientes", "tecnicos", "marcas", "tipos", "repuestos", "bicicletas"}
+    window.close(); engine.dispose(); app.processEvents()

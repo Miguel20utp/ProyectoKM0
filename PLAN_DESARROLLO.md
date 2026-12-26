@@ -28,8 +28,8 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 
 | Fase | Alcance | Estado |
 |---|---|---|
-| 1 | Auditoría, arquitectura, infraestructura, almacenamiento, ventana inicial, documentación y pruebas base | **Implementación lista; commit pendiente por permiso de escritura en `.git`** |
-| 2 | Catálogos maestros: clientes, técnicos, tipos, marcas y repuestos | Pendiente |
+| 1 | Auditoría, arquitectura, infraestructura, almacenamiento, ventana inicial, documentación y pruebas base | **Completada** |
+| 2 | CRUD administrativo: clientes, técnicos, tipos, marcas, repuestos y bicicletas | **Implementada; pruebas automatizadas aprobadas; commit pendiente** |
 | 3 | Registro y gestión de bicicletas y relaciones con clientes | Pendiente |
 | 4 | Órdenes de mantenimiento y detalles de repuestos, reglas transaccionales | Pendiente |
 | 5 | Consultas, reportes, impresión, importaciones y exportaciones | Pendiente |
@@ -47,3 +47,11 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 ## Ejecución y verificación
 
 Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python ProyectoKM0.py`. Las pruebas se ejecutan con `python -m pytest`. PySide6 y SQLAlchemy son dependencias declaradas; se requiere instalarlas en el entorno de trabajo.
+
+### Avance de Fase 2
+
+- Las seis páginas administrativas están conectadas a sesiones SQLAlchemy y a SQLite. Se implementaron altas, consultas, búsqueda, edición y eliminación con confirmaciones y manejo de integridad referencial.
+- Clientes validan cédula, campos requeridos y correo único; técnicos reciben consecutivo único; marcas y tipos mantienen nombres únicos; repuestos validan precio/stock y señalan existencias de tres unidades o menos.
+- Bicicletas permiten elegir cliente, tipo y marca por nombre descriptivo y filtrar por cada relación. Las eliminaciones con dependencias se rechazan por la base de datos.
+- La Fase 3 (mantenimientos y detalles) no se inició.
+- Verificación: `python -m pytest -q` — 8 pruebas aprobadas.

@@ -53,6 +53,8 @@ class Bicicleta(Base):
     id_marca: Mapped[int] = mapped_column(ForeignKey("marca_bicicleta.id_marca", ondelete="RESTRICT"), nullable=False)
     col_bici: Mapped[str | None] = mapped_column(String(30))
     cliente: Mapped[Cliente] = relationship(back_populates="bicicletas")
+    tipo: Mapped["TipoBicicleta"] = relationship()
+    marca: Mapped["MarcaBicicleta"] = relationship()
     mantenimientos: Mapped[list["Mantenimiento"]] = relationship(back_populates="bicicleta")
 
 

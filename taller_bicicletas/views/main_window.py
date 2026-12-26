@@ -5,10 +5,11 @@ from PySide6.QtWidgets import (QFrame, QHBoxLayout, QLabel, QMainWindow, QPushBu
                                QStackedWidget, QVBoxLayout, QWidget)
 
 from taller_bicicletas.controllers.navigation import SECTIONS
+from taller_bicicletas.views.admin_pages import AdminPage
 
 
 class MainWindow(QMainWindow):
-    def __init__(self):
+    def __init__(self, session_factory=None):
         super().__init__()
         self.setWindowTitle("Taller Bicicletas | Gestión")
         self.resize(1200, 760)
@@ -20,6 +21,8 @@ class MainWindow(QMainWindow):
             QPushButton#nav { color: #d9e5ec; background: transparent; border: 0; text-align: left;
                               padding: 12px 14px; border-radius: 7px; font-size: 14px; }
             QPushButton#nav:hover, QPushButton#nav[active="true"] { background: #25495d; color: white; }
+            QPushButton#primary { background: #23836c; color: white; border: 0; border-radius: 7px; padding: 10px 14px; font-weight: 650; }
+            QPushButton#primary:hover { background: #176b58; }
             QLabel#title { font-size: 26px; font-weight: 700; }
             QFrame#card { background: white; border: 1px solid #e1e7ec; border-radius: 10px; }
         """)
@@ -45,7 +48,15 @@ class MainWindow(QMainWindow):
             button.clicked.connect(lambda _checked=False, i=index: self.navigate(i))
             nav_layout.addWidget(button)
             self.buttons.append(button)
-            self.stack.addWidget(self.dashboard() if index == 0 else self.placeholder(name))
+            modules = {"Clientes": "clientes", "Bicicletas": "bicicletas", "Técnicos": "tecnicos",
+                       "Repuestos": "repuestos", "Marcas": "marcas", "Tipos de bicicleta": "tipos"}
+            if index == 0:
+                page = self.dashboard()
+            elif name in modules and session_factory is not None:
+                page = AdminPage(modules[name], session_factory)
+            else:
+                page = self.placeholder(name)
+            self.stack.addWidget(page)
         nav_layout.addStretch(1)
         layout.addWidget(sidebar)
         layout.addWidget(self.stack, 1)

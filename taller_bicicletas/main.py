@@ -8,6 +8,7 @@ from taller_bicicletas.core.config import Settings
 from taller_bicicletas.core.logging_config import configure_logging
 from taller_bicicletas.core.paths import AppPaths
 from taller_bicicletas.services.database_service import initialize_storage
+from taller_bicicletas.database.session import make_session_factory
 from taller_bicicletas.views.main_window import MainWindow
 
 logger = logging.getLogger(__name__)
@@ -36,7 +37,7 @@ def main() -> int:
     app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName(settings.app_name)
     app.setStyle("Fusion")
-    window = MainWindow()
+    window = MainWindow(make_session_factory(engine))
     window.show()
     result = app.exec()
     engine.dispose()

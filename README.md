@@ -1,6 +1,6 @@
 ﻿# Taller Bicicletas
 
-Aplicación de escritorio para gestionar un taller pequeño, con interfaz PySide6 y base de datos SQLite local. La fase 1 establece la arquitectura y deja preparada la navegación; las operaciones de negocio se incorporarán en las fases posteriores.
+Aplicación de escritorio para gestionar un taller pequeño, con interfaz PySide6 y base de datos SQLite local. Incluye módulos administrativos para clientes, técnicos, marcas, tipos de bicicleta, repuestos y bicicletas.
 
 ## Requisitos y ejecución
 
@@ -18,9 +18,18 @@ En macOS/Linux, activa el entorno con `source .venv/bin/activate` y ejecuta `pyt
 
 La primera ejecución crea `Documentos/TallerBicicletas/`, con la base `taller_bicicletas.sqlite3` y las carpetas `Exportaciones`, `Importaciones`, `Respaldos`, `Reportes` y `Logs`. En Windows se consulta la ubicación conocida de Documentos, incluso si está redirigida. `TALLER_DOCUMENTS_DIR` permite indicar una carpeta alternativa para pruebas o instalaciones administradas.
 
+## Funcionalidades administrativas
+
+- Crear, consultar, buscar, editar y eliminar clientes y técnicos, con consecutivo de técnico generado automáticamente.
+- Administrar marcas y tipos únicos, y repuestos con precios y existencias no negativas e indicador visual de stock bajo (3 unidades o menos).
+- Registrar y editar bicicletas vinculadas a cliente, marca y tipo con selectores descriptivos; buscar por cédula y filtrar por sus relaciones.
+- Las restricciones de SQLite protegen unicidad e integridad referencial. Si otro registro depende de una entidad, el borrado se informa y se rechaza.
+
+Las secciones de mantenimientos, reportes y respaldos permanecen preparadas para fases posteriores.
+
 ## Arquitectura
 
-El paquete `taller_bicicletas` separa `core` (configuración, rutas y logging), `database` (motor y sesiones SQLAlchemy), `models`, `repositories`, `services`, `controllers`, `views`, `resources`, `imports`, `exports`, `reports` y `backups`. `ProyectoKM0.py` conserva el punto de entrada. Los módulos de CRUD y persistencia funcional se completarán después.
+El paquete `taller_bicicletas` separa `core` (configuración, rutas y logging), `database` (motor y sesiones SQLAlchemy), `models`, `repositories`, `services`, `controllers`, `views`, `resources`, `imports`, `exports`, `reports` y `backups`. `services/admin_service.py` implementa reglas y operaciones de catálogos; `views/admin_pages.py` aporta tablas y formularios reutilizables. `ProyectoKM0.py` conserva el punto de entrada.
 
 SQLite fue elegido porque cada instalación de escritorio necesita trabajar sin internet y sin administrar un servidor. Es un único archivo local, relacional y fácil de respaldar. SQLAlchemy permite mantener un único modelo de entidades. La conversión de tipos y secuencias del SQL original se describe en `PLAN_DESARROLLO.md`; el archivo PostgreSQL recibido queda preservado como referencia.
 
@@ -32,8 +41,8 @@ Variables opcionales: `TALLER_DATABASE_URL` (URL SQLAlchemy, normalmente no nece
 python -m pytest
 ```
 
-Las pruebas cubren configuración, creación de rutas, creación de esquema y persistencia relacional SQLite, y navegación de ventana con Qt en modo offscreen.
+Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD, búsquedas, validaciones, duplicados, relaciones y navegación con Qt en modo offscreen. Ejecución verificada: 8 pruebas aprobadas.
 
 ## Estado
 
-Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las seis fases. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.
+Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las seis fases. La Fase 2 incluye bicicletas administrativas; la Fase 3 de mantenimientos no se ha iniciado. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.
