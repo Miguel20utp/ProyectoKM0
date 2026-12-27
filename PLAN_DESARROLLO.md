@@ -31,10 +31,10 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 | 1 | Auditoría, arquitectura, infraestructura, almacenamiento, ventana inicial, documentación y pruebas base | **Completada** |
 | 2 | CRUD administrativo: clientes, técnicos, tipos, marcas, repuestos y bicicletas | **Implementada; pruebas automatizadas aprobadas** |
 | 2.5 | Rediseño visual y experiencia de uso, navegación y componentes comunes | **Implementada; pruebas automatizadas aprobadas** |
-| 3 | Registro y gestión de bicicletas y relaciones con clientes | Pendiente |
-| 4 | Órdenes de mantenimiento y detalles de repuestos, reglas transaccionales | Pendiente |
-| 5 | Consultas, reportes, impresión, importaciones y exportaciones | Pendiente |
-| 6 | Respaldos y restauración, endurecimiento, empaquetado, validación y entrega | Pendiente |
+| 3 | Órdenes de mantenimiento, consulta y detalles de repuestos | **Implementada y verificada** |
+| 4 | Reportes e impresión | Pendiente; no iniciada |
+| 5 | Importaciones y exportaciones | Pendiente; no iniciada |
+| 6 | Respaldos y restauración, endurecimiento, empaquetado, validación y entrega | Pendiente; no iniciada |
 
 ## Auditoría de la base recibida
 
@@ -54,8 +54,8 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - Las seis páginas administrativas están conectadas a sesiones SQLAlchemy y a SQLite. Se implementaron altas, consultas, búsqueda, edición y eliminación con confirmaciones y manejo de integridad referencial.
 - Clientes validan cédula, campos requeridos y correo único; técnicos reciben consecutivo único; marcas y tipos mantienen nombres únicos; repuestos validan precio/stock y señalan existencias de tres unidades o menos.
 - Bicicletas permiten elegir cliente, tipo y marca por nombre descriptivo y filtrar por cada relación. Las eliminaciones con dependencias se rechazan por la base de datos.
-- La Fase 3 (mantenimientos y detalles) no se inició.
-- Verificación: `python -m pytest -q` — 8 pruebas aprobadas.
+- Estado histórico al cierre de Fase 2: la Fase 3 aún no se había iniciado.
+- Verificación histórica: `python -m pytest -q` — 8 pruebas aprobadas.
 
 ### Fase 2.5 — Rediseño visual y experiencia de uso
 
@@ -64,5 +64,15 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - Las seis páginas administrativas conservan sus operaciones y validaciones. Incluyen descripción, búsqueda visible, tablas legibles, acciones explícitas y formularios con etiquetas cotidianas. Las tablas ocultan identificadores de marca, tipo, repuesto y bicicleta, y mantienen la cédula cuando es útil para identificar personas.
 - Los selectores de bicicleta siguen presentando nombres de cliente, tipo y marca. Los errores inesperados se registran con el sistema de logs y la interfaz muestra un mensaje sencillo.
 - La ventana inicia con tamaño de 1366 × 820 y permite reducirla hasta 1040 × 680; el menú lateral puede desplazarse. Los controles y la tabla se expanden con el área disponible en resoluciones mayores.
-- La base SQLite, los modelos, las relaciones y los datos existentes no se modificaron en esta fase. No se inició la Fase 3.
+- La base SQLite y los datos existentes no se modificaron en esta fase.
 - Verificación: `python -m pytest -q` — 9 pruebas aprobadas; inicio de la ventana con seis módulos en modo Qt sin pantalla; módulos compilados con `py_compile`; `git diff --check` sin errores.
+
+### Fase 3 — Mantenimientos y órdenes de servicio
+
+- Se integró `MaintenanceService` con validación de cliente, bicicleta perteneciente al cliente, técnico, fechas coherentes con el estado, cantidades enteras positivas, repuestos no repetidos y dinero compatible con `Numeric(10,2)`. El guardado de orden y detalles usa una única transacción y actualiza `valor_total` con mano de obra más repuestos; no modifica existencias.
+- La pantalla de mantenimiento habilita la navegación y ofrece búsqueda por orden, cédula o nombre, filtro de estado y fechas, detalle de repuestos, edición y eliminación confirmada.
+- El formulario organiza la búsqueda del cliente, bicicletas filtradas, asignación del técnico, campos del mantenimiento, detalles de repuestos y resumen calculado.
+- Se reutilizan las tablas existentes `mantenimiento` y `detalle_mantenimiento`; no se agregaron columnas. La relación de cascada del modelo gestiona los detalles al eliminar una orden.
+- Las pruebas de Fase 3 comprueban registro, asociación cliente-bicicleta, técnico, múltiples repuestos, totales, edición, eliminación en cascada sin borrar repuestos, cantidades fraccionarias/cero/negativas, duplicados, fechas, límite monetario, rollback, filtros y navegación.
+- La Fase 3 queda implementada y verificada. La Fase 4 (reportes e impresión) permanece pendiente y no se inició.
+- Verificación: `python -m pytest -v` desde `.venv` — 33 pruebas aprobadas.

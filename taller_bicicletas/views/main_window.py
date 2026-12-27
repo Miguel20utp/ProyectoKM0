@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 
 from taller_bicicletas.controllers.navigation import SECTIONS
 from taller_bicicletas.views.admin_pages import AdminPage
+from taller_bicicletas.views.maintenance_pages import MaintenancePage
 from taller_bicicletas.views.theme import APP_STYLESHEET
 
 MODULES = {
@@ -16,7 +17,7 @@ MODULES = {
 }
 DESCRIPTIONS = {
     "Inicio": "Accede rápidamente a las tareas más frecuentes del taller.",
-    "Mantenimientos": "Aquí podrás organizar los trabajos de mantenimiento cuando se habilite esta sección.",
+    "Mantenimientos": "Registra y consulta las órdenes de servicio del taller.",
     "Reportes": "Los informes del taller estarán disponibles en una próxima etapa.",
     "Respaldos": "Las copias de seguridad estarán disponibles en una próxima etapa.",
 }
@@ -62,7 +63,7 @@ class MainWindow(QMainWindow):
         self.buttons = []
         self.admin_pages = {}
         for index, (name, icon) in enumerate(SECTIONS):
-            enabled = name not in {"Mantenimientos", "Reportes", "Respaldos"}
+            enabled = name not in {"Reportes", "Respaldos"}
             button = QPushButton(f"{icon}   {name}")
             button.setObjectName("nav")
             button.setProperty("active", index == 0)
@@ -76,6 +77,8 @@ class MainWindow(QMainWindow):
             module = MODULES.get(name)
             if index == 0:
                 page = self.dashboard()
+            elif name == "Mantenimientos" and session_factory is not None:
+                page = MaintenancePage(session_factory)
             elif module and session_factory is not None:
                 page = AdminPage(module, session_factory)
                 self.admin_pages[module] = page

@@ -10,15 +10,6 @@ from taller_bicicletas.services.admin_service import AdminService, ValidationErr
 from taller_bicicletas.services.database_service import initialize_storage
 
 
-@pytest.fixture
-def session_factory(tmp_path):
-    engine = initialize_storage(tmp_path / "admin.sqlite3")
-    from taller_bicicletas.database.session import make_session_factory
-    factory = make_session_factory(engine)
-    yield factory
-    engine.dispose()
-
-
 def test_all_modules_create_query_search_edit_and_delete(session_factory):
     with session_factory() as session:
         service = AdminService(session)

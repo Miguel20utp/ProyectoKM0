@@ -94,3 +94,4 @@ class DetalleMantenimiento(Base):
     cantidad: Mapped[int] = mapped_column(Integer, nullable=False)
     precio_cobrado: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
     mantenimiento: Mapped[Mantenimiento] = relationship(back_populates="detalles")
+    repuesto: Mapped[Repuesto] = relationship()
