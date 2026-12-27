@@ -1,1 +1,1 @@
-"""Preparado para importación de datos."""
+"""Importación de información del taller."""

@@ -9,6 +9,7 @@ from PySide6.QtWidgets import (
 from taller_bicicletas.controllers.navigation import SECTIONS
 from taller_bicicletas.views.admin_pages import AdminPage
 from taller_bicicletas.views.maintenance_pages import MaintenancePage
+from taller_bicicletas.views.import_pages import ImportPage
 from taller_bicicletas.views.theme import APP_STYLESHEET
 
 MODULES = {
@@ -155,6 +156,13 @@ class MainWindow(QMainWindow):
         panel_layout.addLayout(shortcuts)
         layout.addWidget(panel)
 
+        if self.session_factory is not None:
+            import_button = QPushButton("Importar datos desde Excel")
+            import_button.setObjectName("secondary")
+            import_button.setMinimumHeight(56)
+            import_button.clicked.connect(self.open_import)
+            layout.addWidget(import_button)
+
         note = QFrame()
         note.setObjectName("card")
         note_layout = QVBoxLayout(note)
@@ -180,3 +188,7 @@ class MainWindow(QMainWindow):
                 break
         if create:
             page.create_record()
+
+    def open_import(self) -> None:
+        if self.session_factory is not None:
+            ImportPage(self.session_factory, self).exec()

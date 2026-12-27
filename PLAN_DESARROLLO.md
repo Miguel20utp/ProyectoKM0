@@ -32,9 +32,11 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 | 2 | CRUD administrativo: clientes, técnicos, tipos, marcas, repuestos y bicicletas | **Implementada; pruebas automatizadas aprobadas** |
 | 2.5 | Rediseño visual y experiencia de uso, navegación y componentes comunes | **Implementada; pruebas automatizadas aprobadas** |
 | 3 | Órdenes de mantenimiento, consulta y detalles de repuestos | **Implementada y verificada** |
-| 4 | Reportes e impresión | Pendiente; no iniciada |
-| 5 | Importaciones y exportaciones | Pendiente; no iniciada |
-| 6 | Respaldos y restauración, endurecimiento, empaquetado, validación y entrega | Pendiente; no iniciada |
+| 4.1 | Importación desde Excel | **Completada; pruebas automatizadas** |
+| 4.2 | Exportación a Excel | Pendiente |
+| 4.3 | Reportes | Pendiente |
+| 4.4 | Impresión de órdenes | Pendiente |
+| 5 | Respaldos y restauración, endurecimiento, empaquetado, validación y entrega | Pendiente; no iniciada |
 
 ## Auditoría de la base recibida
 
@@ -74,5 +76,13 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - El formulario organiza la búsqueda del cliente, bicicletas filtradas, asignación del técnico, campos del mantenimiento, detalles de repuestos y resumen calculado.
 - Se reutilizan las tablas existentes `mantenimiento` y `detalle_mantenimiento`; no se agregaron columnas. La relación de cascada del modelo gestiona los detalles al eliminar una orden.
 - Las pruebas de Fase 3 comprueban registro, asociación cliente-bicicleta, técnico, múltiples repuestos, totales, edición, eliminación en cascada sin borrar repuestos, cantidades fraccionarias/cero/negativas, duplicados, fechas, límite monetario, rollback, filtros y navegación.
-- La Fase 3 queda implementada y verificada. La Fase 4 (reportes e impresión) permanece pendiente y no se inició.
+- La Fase 3 quedó implementada y verificada. Al cierre de esa fase, reportes e impresión permanecían pendientes.
 - Verificación: `python -m pytest -v` desde `.venv` — 33 pruebas aprobadas.
+
+### Fase 4.1 — Importación desde Excel
+
+- Se agregaron plantillas `.xlsx` para clientes, técnicos, marcas, tipos, repuestos y bicicletas, con encabezados en español e instrucciones. No solicitan IDs autogenerados ni el consecutivo de técnicos.
+- `ExcelImportService` lista hojas, valida encabezados y filas, informa número y causa, omite duplicados internos y existentes (incluido correo único), y comprueba relaciones de bicicletas por nombres y cédula.
+- La pantalla accesible desde Inicio permite descargar plantilla, seleccionar archivo y hoja, revisar vista previa, validar y confirmar. Los seis accesos directos anteriores se conservan; Reportes y Respaldos siguen deshabilitados.
+- Los registros válidos se guardan en una operación SQLAlchemy transaccional. En error se hace rollback completo; la importación no actualiza registros ni existencias.
+- Fase 4.2 (exportación), 4.3 (reportes) y 4.4 (impresión) permanecen pendientes.
