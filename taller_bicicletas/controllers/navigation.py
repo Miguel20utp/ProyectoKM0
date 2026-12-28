@@ -9,6 +9,7 @@ SECTIONS = (
     ("Marcas", "◇"),
     ("Tipos de bicicleta", "▤"),
     ("Mantenimientos", "⚙"),
+    ("Exportar a Excel", "⇩"),
     ("Reportes", "▥"),
     ("Respaldos", "↻"),
 )

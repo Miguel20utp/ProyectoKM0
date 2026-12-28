@@ -25,7 +25,7 @@ La primera ejecución crea `Documentos/TallerBicicletas/`, con la base `taller_b
 - Registrar y editar bicicletas vinculadas a cliente, marca y tipo con selectores descriptivos; buscar por cédula y filtrar por sus relaciones.
 - Las restricciones de SQLite protegen unicidad e integridad referencial. Si otro registro depende de una entidad, el borrado se informa y se rechaza.
 
-Mantenimientos permite registrar, consultar, editar y eliminar órdenes de servicio con sus repuestos y valores asociados. La importación desde Excel permite agregar clientes, técnicos, marcas, tipos, repuestos y bicicletas con plantillas y revisión previa. Reportes, exportación, impresión y respaldos permanecen pendientes.
+Mantenimientos permite registrar, consultar, editar y eliminar órdenes de servicio con sus repuestos y valores asociados. La importación desde Excel permite agregar clientes, técnicos, marcas, tipos, repuestos y bicicletas con plantillas y revisión previa. La exportación a Excel genera archivos `.xlsx` individuales o un libro completo con ocho hojas. Reportes, impresión y respaldos permanecen pendientes.
 
 ## Interfaz de KM0
 
@@ -34,6 +34,12 @@ La ventana usa un menú lateral oscuro y pantallas claras con controles amplios 
 ### Importación desde Excel
 
 Desde Inicio, selecciona “Importar datos desde Excel”. Puedes descargar una plantilla `.xlsx` y usarla para clientes, técnicos, marcas, tipos de bicicleta, repuestos o bicicletas. La pantalla permite elegir el archivo y la hoja, revisar una vista previa y validar filas antes de confirmar. Los duplicados se omiten y se identifican por fila; los registros existentes nunca se sobrescriben. Las relaciones de bicicletas se buscan por cédula del cliente y nombres de marca y tipo. La importación guarda los registros válidos en una operación transaccional; si falla el guardado, se revierten todos los cambios.
+
+### Exportación a Excel
+
+Desde Inicio o el menú lateral, abre “Exportar a Excel”. Selecciona una entidad para crear un archivo individual o “Toda la información (8 hojas)” para incluir clientes, técnicos, marcas, tipos de bicicleta, repuestos, bicicletas, órdenes y detalles de mantenimiento en un solo libro. El diálogo permite elegir ubicación y nombre; si el destino ya existe, la aplicación pregunta antes de reemplazarlo.
+
+Los libros usan encabezados en español, filtros, primera fila congelada, anchos de columna ajustados y tablas de Excel cuando hay registros. Fechas se muestran como día/mes/año y los valores monetarios con dos decimales. Bicicletas y mantenimientos incluyen nombres descriptivos de sus relaciones. Las tablas vacías se exportan con encabezados. La exportación consulta SQLite sin modificar registros ni existencias.
 
 ## Órdenes de mantenimiento
 
@@ -63,4 +69,4 @@ Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administr
 
 ## Estado
 
-Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3 y 4.1 están implementadas y verificadas. Exportación a Excel, reportes, impresión y respaldos siguen pendientes. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.
+Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3, 4.1 y 4.2 están implementadas. Reportes, impresión y respaldos siguen pendientes. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.

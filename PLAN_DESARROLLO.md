@@ -33,7 +33,7 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 | 2.5 | Rediseño visual y experiencia de uso, navegación y componentes comunes | **Implementada; pruebas automatizadas aprobadas** |
 | 3 | Órdenes de mantenimiento, consulta y detalles de repuestos | **Implementada y verificada** |
 | 4.1 | Importación desde Excel | **Completada; pruebas automatizadas** |
-| 4.2 | Exportación a Excel | Pendiente |
+| 4.2 | Exportación a Excel | **Completada; pruebas automatizadas** |
 | 4.3 | Reportes | Pendiente |
 | 4.4 | Impresión de órdenes | Pendiente |
 | 5 | Respaldos y restauración, endurecimiento, empaquetado, validación y entrega | Pendiente; no iniciada |
@@ -85,4 +85,12 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - `ExcelImportService` lista hojas, valida encabezados y filas, informa número y causa, omite duplicados internos y existentes (incluido correo único), y comprueba relaciones de bicicletas por nombres y cédula.
 - La pantalla accesible desde Inicio permite descargar plantilla, seleccionar archivo y hoja, revisar vista previa, validar y confirmar. Los seis accesos directos anteriores se conservan; Reportes y Respaldos siguen deshabilitados.
 - Los registros válidos se guardan en una operación SQLAlchemy transaccional. En error se hace rollback completo; la importación no actualiza registros ni existencias.
-- Fase 4.2 (exportación), 4.3 (reportes) y 4.4 (impresión) permanecen pendientes.
+- Fases 4.3 (reportes) y 4.4 (impresión) permanecen pendientes.
+
+### Fase 4.2 — Exportación a Excel
+
+- `ExcelExportService` genera archivos `.xlsx` desde una sesión SQLAlchemy de solo lectura para clientes, técnicos, marcas, tipos, repuestos, bicicletas, órdenes y detalles de mantenimiento. La opción general carga las ocho colecciones en una sola lectura por entidad y crea un libro con una hoja por entidad.
+- Bicicletas, órdenes y detalles incorporan nombres relacionados para facilitar la lectura. Los libros incluyen encabezados en español, filtros, primera fila congelada, anchos acotados, tablas de Excel cuando hay registros, fechas legibles y valores monetarios con dos decimales. Las hojas vacías conservan encabezados y filtros.
+- La pantalla “Exportar a Excel” está en el menú lateral y en Inicio. Permite seleccionar una entidad o toda la información y guardar con el diálogo nativo; pregunta antes de reemplazar un archivo existente.
+- Las pruebas usan bases SQLite temporales y cubren ocho exportaciones individuales, exportación general, encabezados, relaciones, formatos, tablas vacías, errores de escritura y conservación de registros.
+- Reportes (Fase 4.3), impresión (Fase 4.4) y respaldos continúan pendientes.

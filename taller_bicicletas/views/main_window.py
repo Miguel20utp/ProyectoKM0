@@ -10,6 +10,7 @@ from taller_bicicletas.controllers.navigation import SECTIONS
 from taller_bicicletas.views.admin_pages import AdminPage
 from taller_bicicletas.views.maintenance_pages import MaintenancePage
 from taller_bicicletas.views.import_pages import ImportPage
+from taller_bicicletas.views.export_pages import ExportPage
 from taller_bicicletas.views.theme import APP_STYLESHEET
 
 MODULES = {
@@ -80,6 +81,8 @@ class MainWindow(QMainWindow):
                 page = self.dashboard()
             elif name == "Mantenimientos" and session_factory is not None:
                 page = MaintenancePage(session_factory)
+            elif name == "Exportar a Excel" and session_factory is not None:
+                page = ExportPage(session_factory)
             elif module and session_factory is not None:
                 page = AdminPage(module, session_factory)
                 self.admin_pages[module] = page
@@ -162,6 +165,11 @@ class MainWindow(QMainWindow):
             import_button.setMinimumHeight(56)
             import_button.clicked.connect(self.open_import)
             layout.addWidget(import_button)
+            export_button = QPushButton("Exportar datos a Excel")
+            export_button.setObjectName("primary")
+            export_button.setMinimumHeight(56)
+            export_button.clicked.connect(self.open_export)
+            layout.addWidget(export_button)
 
         note = QFrame()
         note.setObjectName("card")
@@ -192,3 +200,10 @@ class MainWindow(QMainWindow):
     def open_import(self) -> None:
         if self.session_factory is not None:
             ImportPage(self.session_factory, self).exec()
+
+    def open_export(self) -> None:
+        if self.session_factory is not None:
+            for index in range(self.stack.count()):
+                if isinstance(self.stack.widget(index), ExportPage):
+                    self.navigate(index)
+                    return

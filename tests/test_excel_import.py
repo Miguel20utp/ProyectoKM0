@@ -254,12 +254,14 @@ def test_navigation_keeps_existing_shortcuts_and_adds_import_button(tmp_path):
     engine = initialize_storage(tmp_path / "ui.sqlite3")
     window = MainWindow(make_session_factory(engine))
     buttons = window.stack.widget(0).findChildren(QPushButton)
-    assert {button.text() for button in buttons if button.text() != "Importar datos desde Excel"} == {
+    assert {button.text() for button in buttons if button.text() not in {"Importar datos desde Excel", "Exportar datos a Excel"}} == {
         "Registrar cliente", "Registrar bicicleta", "Registrar repuesto",
         "Consultar clientes", "Consultar bicicletas", "Consultar inventario",
     }
     assert any(button.text() == "Importar datos desde Excel" for button in buttons)
-    assert not window.buttons[8].isEnabled() and not window.buttons[9].isEnabled()
+    assert any(button.text() == "Exportar datos a Excel" for button in buttons)
+    assert window.buttons[8].isEnabled()
+    assert not window.buttons[9].isEnabled() and not window.buttons[10].isEnabled()
     window.close(); engine.dispose(); app.processEvents()
 
 
