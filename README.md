@@ -18,6 +18,8 @@ En macOS/Linux, activa el entorno con `source .venv/bin/activate` y ejecuta `pyt
 
 La primera ejecución crea `Documentos/TallerBicicletas/`, con la base `taller_bicicletas.sqlite3` y las carpetas `Exportaciones`, `Importaciones`, `Respaldos`, `Reportes` y `Logs`. En Windows se consulta la ubicación conocida de Documentos, incluso si está redirigida. `TALLER_DOCUMENTS_DIR` permite indicar una carpeta alternativa para pruebas o instalaciones administradas.
 
+Para producir PDF se instala ReportLab (declarado en `requirements.txt`). `pypdf` está declarado en `requirements-dev.txt` y se usa en pruebas para leer y verificar los documentos.
+
 ## Funcionalidades administrativas
 
 - Crear, consultar, buscar, editar y eliminar clientes y técnicos, con consecutivo de técnico generado automáticamente.
@@ -51,6 +53,8 @@ El resumen financiero presenta cantidad de órdenes, mano de obra registrada, va
 
 “Exportar resultados a Excel” guarda las mismas filas visibles, con encabezados en español y formato de fechas y dinero. Añade una hoja de referencia con los filtros aplicados. Las consultas de reportes son de solo lectura.
 
+“Guardar reporte en PDF” genera una tabla con las mismas filas ya consultadas y mostradas en pantalla, junto con el título, la fecha de generación y los filtros activos. Los informes anchos usan orientación horizontal; los demás usan vertical. “Vista previa / imprimir PDF” abre el documento temporal en el lector predeterminado del sistema, desde donde se revisa o se imprime con las opciones del sistema operativo. Los archivos elegidos para guardar no se reemplazan sin confirmación.
+
 ## Órdenes de mantenimiento
 
 - Busca al cliente por cédula y muestra sus datos de contacto. Solo se listan las bicicletas asociadas a esa persona.
@@ -58,6 +62,12 @@ El resumen financiero presenta cantidad de órdenes, mano de obra registrada, va
 - Agrega, modifica y quita repuestos; se guarda el identificador del repuesto, cantidad y precio cobrado. El sistema calcula subtotales y total de la orden con precisión decimal.
 - La orden y sus detalles se guardan en una transacción. Las cantidades deben ser enteros positivos y no se admiten repuestos repetidos. Las fechas deben ser válidas y coherentes con el estado; los valores monetarios respetan `Numeric(10,2)`. El stock se conserva sin cambios.
 - Eliminar una orden confirma la acción y la relación configurada elimina sus detalles asociados.
+
+### Órdenes y comprobantes en PDF
+
+En “Mantenimientos”, selecciona una orden y usa “Guardar orden PDF” para elegir dónde guardar la orden de servicio. “Comprobante informativo” crea el resumen del trabajo registrado. “Vista previa / imprimir PDF” abre una copia temporal en el lector PDF predeterminado; desde ese programa puedes revisar el documento y usar Imprimir. Los documentos incluyen datos relacionados de cliente, bicicleta, técnico y repuestos. El total mostrado es `valor_total`, tal como está guardado. Si el desglose de detalles difiere de ese dato histórico, se muestra una línea de ajuste informativa sin cambiar la base de datos. Las órdenes sin repuestos y campos opcionales vacíos se representan explícitamente.
+
+El comprobante es solo un resumen informativo: no acredita pagos y no es factura electrónica ni factura de venta. Estos PDF no incluyen impuestos, reglas de facturación ni firmas digitales. La firma del cliente y del técnico queda como espacio en blanco. La impresión se envía desde el lector PDF asociado por el sistema operativo.
 
 Para ejecutar la aplicación: `python ProyectoKM0.py`. Para verificar la interfaz y la lógica: `python -m pytest`.
 
@@ -75,8 +85,8 @@ Variables opcionales: `TALLER_DATABASE_URL` (URL SQLAlchemy, normalmente no nece
 python -m pytest
 ```
 
-Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administrativo, órdenes, detalles, totales, filtros, validaciones, integridad referencial y navegación con Qt en modo offscreen. La suite completa se ejecutó con `python -m pytest -v` desde `.venv`.
+Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administrativo, órdenes, detalles, totales, filtros, validaciones, integridad referencial, navegación con Qt en modo offscreen y documentos PDF (contenido, importes, caracteres españoles, filtros, paginación y errores de escritura). La suite completa se ejecutó con `python -m pytest -v` desde `.venv`.
 
 ## Estado
 
-Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3, 4.1, 4.2 y 4.3 están implementadas. Impresión y respaldos siguen pendientes. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.
+Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3 y 4.1 a 4.4 están implementadas. Respaldos y restauración (Fase 5) siguen pendientes. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.

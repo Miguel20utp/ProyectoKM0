@@ -35,7 +35,7 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 | 4.1 | Importación desde Excel | **Completada; pruebas automatizadas** |
 | 4.2 | Exportación a Excel | **Completada; pruebas automatizadas** |
 | 4.3 | Reportes | **Implementada; pruebas automatizadas** |
-| 4.4 | Impresión de órdenes | Pendiente |
+| 4.4 | Impresión y generación de PDF | **Implementada; pruebas automatizadas** |
 | 5 | Respaldos y restauración, endurecimiento, empaquetado, validación y entrega | Pendiente; no iniciada |
 
 ## Auditoría de la base recibida
@@ -104,3 +104,14 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - La exportación recibe las filas ya consultadas en pantalla y añade los filtros como referencia en una hoja aparte. No altera las exportaciones individuales ni generales de Fase 4.2.
 - Pruebas con SQLite temporal cubren reportes, filtros, importes decimales, duplicaciones, ausencia de datos, exportación, navegación y solo lectura.
 - La Fase 4.3 queda implementada. Impresión (4.4) y respaldos (5) permanecen pendientes.
+
+### Fase 4.4 — Impresión y generación de PDF
+
+- `PDFService` genera órdenes de servicio y comprobantes informativos con consultas SQLAlchemy de solo lectura y relaciones existentes. Incluye datos de cliente, bicicleta, técnico, mantenimiento y repuestos; deja líneas de firma vacías y usa A4.
+- `valor_total` almacenado se presenta como total oficial. El desglose muestra cantidad por precio cobrado de cada detalle y el total de esos repuestos. Si los valores históricos no concilian, el documento señala la diferencia de forma visible; no reescribe ni recalcula los valores almacenados.
+- Los seis reportes producen PDF a partir de las filas y filtros ya usados para la consulta de pantalla. Las tablas repiten encabezados al cambiar de página; orientación horizontal se usa en resultados con muchas columnas. Se incluyen fechas de generación y páginas.
+- Mantenimientos ofrece guardar la orden, generar un comprobante informativo y abrir una copia temporal para vista previa e impresión. Reportes ofrece guardar PDF y abrir una copia temporal. La apertura usa el lector predeterminado del sistema operativo; la impresión se inicia desde ese lector.
+- Se añadió ReportLab (`reportlab>=4.2,<5`) como dependencia de ejecución y pypdf como dependencia de desarrollo para inspección automatizada. Los documentos usan fuentes estándar PDF con caracteres españoles y dólares.
+- Limitaciones: el comprobante no es una factura ni constancia de pago; no hay firma digital, impuestos ni reglas de facturación. La aplicación depende de que el sistema operativo tenga un lector PDF predeterminado para vista previa e impresión.
+- Pruebas con bases y archivos temporales comprueban órdenes, comprobante, relaciones, texto español, importes históricos, ausencia de repuestos, reportes, filtros, documentos de varias páginas, errores de escritura, integridad y navegación.
+- La Fase 4.4 queda implementada. La Fase 5 continúa pendiente y no se inicia en esta fase.

@@ -4,9 +4,10 @@ import logging
 from datetime import date
 from decimal import Decimal
 
-from PySide6.QtCore import QDate
+from PySide6.QtCore import QDate, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QDoubleSpinBox,
+    QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
     QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QMessageBox, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem,
     QVBoxLayout, QWidget,
@@ -15,6 +16,7 @@ from sqlalchemy import select
 
 from taller_bicicletas.models.entities import Mantenimiento, Tecnico
 from taller_bicicletas.services.maintenance_service import MaintenanceService, MaintenanceValidationError
+from taller_bicicletas.pdf.pdf_service import PDFExportError, PDFService
 
 logger = logging.getLogger(__name__)
 
@@ -222,10 +224,11 @@ class MaintenancePage(QWidget):
         for widget in (self.search, self.status, self.from_date, self.to_date): filters.addWidget(widget)
         root.addLayout(filters)
         self.table = QTableWidget(0, 8); self.table.setHorizontalHeaderLabels(("Orden", "Cliente", "Bicicleta", "Técnico", "Entrada", "Salida", "Estado", "Total")); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QTableWidget.SelectRows); self.table.setSelectionMode(QTableWidget.SingleSelection); self.table.setEditTriggers(QTableWidget.NoEditTriggers); self.table.verticalHeader().setVisible(False); self.table.horizontalHeader().setStretchLastSection(True); root.addWidget(self.table, 1)
-        actions = QHBoxLayout(); actions.addStretch(1); self.view_button = QPushButton("Ver detalles"); self.view_button.setObjectName("secondary"); self.edit_button = QPushButton("Editar orden"); self.edit_button.setObjectName("secondary"); self.delete_button = QPushButton("Eliminar orden"); self.delete_button.setObjectName("danger")
-        for button in (self.view_button, self.edit_button, self.delete_button): actions.addWidget(button)
+        actions = QHBoxLayout(); actions.addStretch(1); self.preview_pdf_button = QPushButton("Vista previa / imprimir PDF"); self.preview_pdf_button.setObjectName("secondary"); self.save_pdf_button = QPushButton("Guardar orden PDF"); self.save_pdf_button.setObjectName("secondary"); self.summary_pdf_button = QPushButton("Comprobante informativo"); self.summary_pdf_button.setObjectName("secondary"); self.view_button = QPushButton("Ver detalles"); self.view_button.setObjectName("secondary"); self.edit_button = QPushButton("Editar orden"); self.edit_button.setObjectName("secondary"); self.delete_button = QPushButton("Eliminar orden"); self.delete_button.setObjectName("danger")
+        for button in (self.preview_pdf_button, self.save_pdf_button, self.summary_pdf_button, self.view_button, self.edit_button, self.delete_button): actions.addWidget(button)
         root.addLayout(actions)
         self.new_button.clicked.connect(self.create_record); self.edit_button.clicked.connect(self.edit_record); self.view_button.clicked.connect(self.view_record); self.delete_button.clicked.connect(self.delete_record); self.table.cellDoubleClicked.connect(lambda *_: self.view_record())
+        self.preview_pdf_button.clicked.connect(self.preview_pdf); self.save_pdf_button.clicked.connect(self.save_pdf); self.summary_pdf_button.clicked.connect(self.save_summary_pdf)
         self.search.textChanged.connect(self.refresh); self.status.currentTextChanged.connect(self.refresh); self.from_date.dateChanged.connect(self.refresh); self.to_date.dateChanged.connect(self.refresh)
         self.refresh()
 
@@ -243,6 +246,43 @@ class MaintenancePage(QWidget):
     def selected(self):
         row = self.table.currentRow()
         return self._records[row] if 0 <= row < len(self._records) else None
+
+    def _generate_pdf(self, summary=False, destination=None, open_after=False):
+        record = self.selected()
+        if not record:
+            QMessageBox.information(self, "Selecciona una orden", "Selecciona una fila para generar su documento.")
+            return
+        if destination is None:
+            label = "Comprobante_informativo" if summary else "Orden_de_servicio"
+            name = f"KM0_{label}_{record.num_orden}.pdf"
+            filename, _ = QFileDialog.getSaveFileName(self, "Guardar documento PDF", str(Path.home() / name), "Documento PDF (*.pdf)")
+            if not filename: return
+            destination = Path(filename)
+            if destination.suffix.lower() != ".pdf": destination = destination.with_suffix(".pdf")
+            if destination.exists():
+                if QMessageBox.question(self, "El archivo ya existe", "¿Deseas reemplazarlo?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes: return
+                try: destination.unlink()
+                except OSError:
+                    QMessageBox.warning(self, "No se pudo guardar", "No se pudo reemplazar el archivo elegido."); return
+        try:
+            with self.session_factory() as session:
+                saved = PDFService(session).order_pdf(record.num_orden, destination, summary=summary)
+            if open_after:
+                if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(saved))):
+                    QMessageBox.warning(self, "No se pudo abrir", f"El documento se guardó en:\n{saved}\nAbre el PDF desde el explorador de archivos.")
+                else:
+                    QMessageBox.information(self, "Documento listo", "Se abrió el PDF con la aplicación predeterminada. Desde allí puedes revisarlo o imprimirlo.")
+            else:
+                QMessageBox.information(self, "PDF guardado", f"Se guardó el documento:\n{saved}")
+        except PDFExportError as exc:
+            QMessageBox.warning(self, "No se pudo generar el PDF", str(exc))
+
+    def save_pdf(self): self._generate_pdf()
+    def save_summary_pdf(self): self._generate_pdf(summary=True)
+    def preview_pdf(self):
+        record = self.selected()
+        if record:
+            self._generate_pdf(destination=PDFService.temporary_path(f"km0_orden_{record.num_orden}_"), open_after=True)
 
     def create_record(self): self._open()
     def edit_record(self):

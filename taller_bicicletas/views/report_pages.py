@@ -3,16 +3,18 @@
 import logging
 from pathlib import Path
 
-from PySide6.QtCore import QDate
-from PySide6.QtGui import QColor
+from PySide6.QtCore import QDate, QUrl
+from PySide6.QtGui import QColor, QDesktopServices
 from PySide6.QtWidgets import (
     QComboBox, QDateEdit, QFileDialog, QFrame, QGridLayout, QHBoxLayout,
     QLabel, QLineEdit, QMessageBox, QProgressBar, QPushButton, QTableWidget,
-    QTableWidgetItem, QVBoxLayout, QWidget,
+    QTableWidgetItem, QVBoxLayout, QWidget, QFileDialog,
 )
+from pathlib import Path
 
 from taller_bicicletas.exports.excel_export_service import ExcelExportError, ExcelExportService
 from taller_bicicletas.reports.report_service import ReportService, ReportValidationError
+from taller_bicicletas.pdf.pdf_service import PDFExportError, PDFService
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +64,9 @@ class ReportPage(QWidget):
         self.update_button = QPushButton("Consultar / actualizar"); self.update_button.setObjectName("primary"); self.update_button.clicked.connect(self.refresh)
         self.clear_button = QPushButton("Limpiar filtros"); self.clear_button.setObjectName("secondary"); self.clear_button.clicked.connect(self.clear_filters)
         self.export_button = QPushButton("Exportar resultados a Excel"); self.export_button.setObjectName("secondary"); self.export_button.clicked.connect(self.export_results)
-        actions.addWidget(self.update_button); actions.addWidget(self.clear_button); actions.addWidget(self.export_button); actions.addStretch(1)
+        self.pdf_button = QPushButton("Guardar reporte en PDF"); self.pdf_button.setObjectName("secondary"); self.pdf_button.clicked.connect(self.export_pdf)
+        self.print_button = QPushButton("Vista previa / imprimir PDF"); self.print_button.setObjectName("secondary"); self.print_button.clicked.connect(self.preview_pdf)
+        actions.addWidget(self.update_button); actions.addWidget(self.clear_button); actions.addWidget(self.export_button); actions.addWidget(self.pdf_button); actions.addWidget(self.print_button); actions.addStretch(1)
         grid.addLayout(actions, 2, 0, 1, 5); root.addWidget(controls)
 
         self.summary = QLabel(); self.summary.setWordWrap(True); self.summary.setObjectName("subtitle"); root.addWidget(self.summary)
@@ -192,4 +196,56 @@ class ReportPage(QWidget):
             saved = ExcelExportService.export_report(path, ReportService.REPORTS[report], HEADERS[report], self.current_rows, filters={k: v for k, v in self.current_filters.items() if v not in (None, "", "todos")}, money_columns=money_cols, date_columns=date_cols, overwrite=overwrite)
             QMessageBox.information(self, "Exportación terminada", f"Se guardó el archivo:\n{saved}")
         except ExcelExportError as exc: QMessageBox.warning(self, "No se pudo exportar", str(exc))
+
+    def _export_pdf(self, destination=None, open_after=False):
+        report = self.report.currentData(); label = ReportService.REPORTS[report].replace(" ", "_")
+        if destination is None:
+            filename, _ = QFileDialog.getSaveFileName(self, "Guardar reporte PDF", str(Path.home() / f"KM0_{label}.pdf"), "Documento PDF (*.pdf)")
+            if not filename: return
+            destination = Path(filename)
+            if destination.suffix.lower() != ".pdf": destination = destination.with_suffix(".pdf")
+            if destination.exists():
+                if QMessageBox.question(self, "El archivo ya existe", "¿Deseas reemplazarlo?", QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes: return
+                try: destination.unlink()
+                except OSError:
+                    QMessageBox.warning(self, "No se pudo guardar", "No se pudo reemplazar el archivo elegido."); return
+        filter_labels = {"busqueda": "Búsqueda", "cliente": "Cliente", "tecnico": "Técnico",
+                         "marca": "Marca", "tipo": "Tipo de bicicleta", "estado": "Estado",
+                         "tipo_mante": "Tipo de mantenimiento", "fecha_desde": "Fecha inicial",
+                         "fecha_hasta": "Fecha final"}
+        combos = {"cliente": self.client, "tecnico": self.technician, "marca": self.brand,
+                  "tipo": self.kind, "estado": self.status, "tipo_mante": self.maintenance_type}
+        filters = {}
+        for key, value in self.current_filters.items():
+            if value in (None, "", "todos"):
+                continue
+            if key in combos:
+                combo = combos[key]
+                index = combo.findData(value)
+                display = combo.itemText(index) if index >= 0 else str(value)
+            elif hasattr(value, "strftime"):
+                display = value.strftime("%d/%m/%Y")
+            else:
+                display = str(value)
+            filters[filter_labels.get(key, key)] = display
+        date_cols = (5, 6) if report == "mantenimientos" else ()
+        money_cols = {"mantenimientos": (8, 9), "tecnicos": (5,), "repuestos": (1, 4), "financiero": (1, 2, 3, 4, 5)}.get(report, ())
+        try:
+            saved = PDFService.report_pdf(destination, ReportService.REPORTS[report], HEADERS[report], self.current_rows,
+                                          filters=filters, money_columns=money_cols, date_columns=date_cols)
+            if open_after:
+                if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(saved))):
+                    QMessageBox.warning(self, "No se pudo abrir", f"El documento se guardó en:\n{saved}")
+                else:
+                    QMessageBox.information(self, "Reporte listo", "Se abrió el PDF con la aplicación predeterminada. Desde allí puedes revisarlo o imprimirlo.")
+            else:
+                QMessageBox.information(self, "PDF guardado", f"Se guardó el reporte:\n{saved}")
+        except PDFExportError as exc:
+            QMessageBox.warning(self, "No se pudo exportar", str(exc))
+
+    def export_pdf(self): self._export_pdf()
+
+    def preview_pdf(self):
+        label = self.report.currentData()
+        self._export_pdf(PDFService.temporary_path(f"km0_reporte_{label}_"), open_after=True)
 
