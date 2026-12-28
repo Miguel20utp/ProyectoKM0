@@ -1,5 +1,7 @@
 """Ventana principal, navegación y accesos directos del taller."""
 
+from pathlib import Path
+
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow, QPushButton,
@@ -12,6 +14,7 @@ from taller_bicicletas.views.maintenance_pages import MaintenancePage
 from taller_bicicletas.views.import_pages import ImportPage
 from taller_bicicletas.views.export_pages import ExportPage
 from taller_bicicletas.views.report_pages import ReportPage
+from taller_bicicletas.views.backup_pages import BackupPage
 from taller_bicicletas.views.theme import APP_STYLESHEET
 
 MODULES = {
@@ -22,14 +25,16 @@ DESCRIPTIONS = {
     "Inicio": "Accede rápidamente a las tareas más frecuentes del taller.",
     "Mantenimientos": "Registra y consulta las órdenes de servicio del taller.",
     "Reportes": "Consulta clientes, bicicletas, órdenes, actividad técnica, repuestos y valores registrados.",
-    "Respaldos": "Las copias de seguridad estarán disponibles en una próxima etapa.",
+    "Respaldos": "Crea copias de seguridad y restaura la información del taller.",
 }
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, session_factory=None):
+    def __init__(self, session_factory=None, engine=None, backup_dir=None):
         super().__init__()
         self.session_factory = session_factory
+        if engine is None and session_factory is not None:
+            engine = session_factory.kw.get("bind")
         self.setWindowTitle("Taller Bicicletas | Gestión")
         self.resize(1366, 820)
         self.setMinimumSize(1040, 680)
@@ -66,7 +71,7 @@ class MainWindow(QMainWindow):
         self.buttons = []
         self.admin_pages = {}
         for index, (name, icon) in enumerate(SECTIONS):
-            enabled = name != "Respaldos"
+            enabled = name != "Respaldos" or engine is not None
             button = QPushButton(f"{icon}   {name}")
             button.setObjectName("nav")
             button.setProperty("active", index == 0)
@@ -86,6 +91,8 @@ class MainWindow(QMainWindow):
                 page = ExportPage(session_factory)
             elif name == "Reportes" and session_factory is not None:
                 page = ReportPage(session_factory)
+            elif name == "Respaldos" and engine is not None:
+                page = BackupPage(engine, backup_dir or Path(engine.url.database).parent / "Respaldos")
             elif module and session_factory is not None:
                 page = AdminPage(module, session_factory)
                 self.admin_pages[module] = page

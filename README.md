@@ -29,6 +29,14 @@ Para producir PDF se instala ReportLab (declarado en `requirements.txt`). `pypdf
 
 Mantenimientos permite registrar, consultar, editar y eliminar órdenes de servicio con sus repuestos y valores asociados. La importación desde Excel permite agregar clientes, técnicos, marcas, tipos, repuestos y bicicletas con plantillas y revisión previa. La exportación a Excel genera archivos `.xlsx` individuales o un libro completo con ocho hojas. La sección de reportes ofrece consultas sobre información almacenada.
 
+### Respaldos y restauración
+
+Desde el menú “Respaldos” puedes crear una copia manual, revisar las copias disponibles y restaurar una seleccionada. KM0 guarda los archivos `.db` en `Documentos/TallerBicicletas/Respaldos` (la ubicación de Documentos puede cambiar según Windows o `TALLER_DOCUMENTS_DIR`). Antes de restaurar, KM0 valida integridad, columnas, tipos SQLite, claves principales, nulabilidad, claves foráneas, restricciones, índices únicos y datos referenciales. Solo acepta archivos generados por KM0 dentro de esa carpeta; resuelve enlaces y rechaza destinos fuera de ella.
+
+Los dos puntos de entrada oficiales de KM0 (`ProyectoKM0.py` y `taller_bicicletas.main`) usan un bloqueo del sistema operativo para impedir dos instancias oficiales con la misma base. La coordinación de sesiones protege el Engine del proceso actual; no es compartida por otro script que cree su propio Engine. Antes de restaurar, cierra cualquier otro programa o script que tenga abierta la base. KM0 no puede bloquearlos ni detectar de forma fiable una escritura que ocurra durante la preparación y el reemplazo. Esa escritura podría no quedar ni en la base restaurada ni en la copia de seguridad.
+
+La sustitución se hace con un archivo preparado en la misma carpeta del archivo SQLite. Si falla una verificación posterior a la sustitución, KM0 intenta instalar y verificar la copia de seguridad previa. Si esa recuperación no puede confirmarse, el mensaje indica la ruta de la copia que debe conservarse para recuperación manual. Si el proceso se cierra abruptamente después de sustituir el archivo, no hay recuperación automática al iniciar; la copia de seguridad previa permanece disponible en `Respaldos`.
+
 ## Interfaz de KM0
 
 La ventana usa un menú lateral oscuro y pantallas claras con controles amplios y etiquetas en español. El inicio ofrece accesos directos para registrar y consultar clientes, bicicletas y repuestos, además de importar datos desde Excel. Las páginas administrativas mantienen sus operaciones de crear, buscar, editar y eliminar; las bicicletas muestran listas con nombres de clientes, marcas y tipos. Mantenimientos permite buscar por orden, cédula o nombre, filtrar por estado y fecha, y abrir el detalle completo con repuestos.
@@ -85,8 +93,8 @@ Variables opcionales: `TALLER_DATABASE_URL` (URL SQLAlchemy, normalmente no nece
 python -m pytest
 ```
 
-Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administrativo, órdenes, detalles, totales, filtros, validaciones, integridad referencial, navegación con Qt en modo offscreen y documentos PDF (contenido, importes, caracteres españoles, filtros, paginación y errores de escritura). La suite completa se ejecutó con `python -m pytest -v` desde `.venv`.
+Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administrativo, órdenes, detalles, totales, filtros, validaciones, integridad referencial, respaldos y restauración con SQLite temporal, navegación con Qt en modo offscreen y documentos PDF (contenido, importes, caracteres españoles, filtros, paginación y errores de escritura). La suite completa se ejecuta con `python -m pytest -v` desde `.venv`.
 
 ## Estado
 
-Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3 y 4.1 a 4.4 están implementadas. Respaldos y restauración (Fase 5) siguen pendientes. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.
+Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3, 4.1 a 4.4 y 5.1 están implementadas. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.

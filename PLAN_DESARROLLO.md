@@ -36,7 +36,8 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 | 4.2 | Exportación a Excel | **Completada; pruebas automatizadas** |
 | 4.3 | Reportes | **Implementada; pruebas automatizadas** |
 | 4.4 | Impresión y generación de PDF | **Implementada; pruebas automatizadas** |
-| 5 | Respaldos y restauración, endurecimiento, empaquetado, validación y entrega | Pendiente; no iniciada |
+| 5.1 | Respaldos manuales, validación y restauración segura de SQLite | **Implementada; pruebas automatizadas** |
+| 5.2 | Endurecimiento, empaquetado, validación y entrega | Pendiente |
 
 ## Auditoría de la base recibida
 
@@ -114,4 +115,16 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - Se añadió ReportLab (`reportlab>=4.2,<5`) como dependencia de ejecución y pypdf como dependencia de desarrollo para inspección automatizada. Los documentos usan fuentes estándar PDF con caracteres españoles y dólares.
 - Limitaciones: el comprobante no es una factura ni constancia de pago; no hay firma digital, impuestos ni reglas de facturación. La aplicación depende de que el sistema operativo tenga un lector PDF predeterminado para vista previa e impresión.
 - Pruebas con bases y archivos temporales comprueban órdenes, comprobante, relaciones, texto español, importes históricos, ausencia de repuestos, reportes, filtros, documentos de varias páginas, errores de escritura, integridad y navegación.
-- La Fase 4.4 queda implementada. La Fase 5 continúa pendiente y no se inicia en esta fase.
+- La Fase 4.4 queda implementada; la Fase 5 se continúa en las subfases siguientes.
+
+### Fase 5.1 — Respaldos y restauración
+
+- `BackupService` usa la API de respaldo de SQLite para tomar una copia consistente, escribe primero un archivo temporal y solo publica el `.db` después de verificar `PRAGMA integrity_check`, tablas, columnas, afinidad SQLite, claves principales, nulabilidad, claves foráneas, índices únicos, restricciones CHECK y `PRAGMA foreign_key_check`. Los listados muestran únicamente respaldos KM0 válidos y se ordenan por fecha.
+- La pantalla Respaldos muestra la ubicación de la base y de la carpeta, cantidad y fecha de la última copia, y permite crear, listar, validar, abrir carpeta y restaurar con confirmación explícita.
+- La restauración solo acepta rutas resueltas dentro de la carpeta de respaldos, con nombres/extensión de respaldo KM0; las rutas externas, temporales y enlaces que salgan de la carpeta se rechazan. Valida el origen, activa la barrera de mantenimiento, espera hasta cinco segundos a que cierren todas las Sessions coordinadas y conexiones prestadas, dispone el pool ocioso, crea el respaldo de seguridad y valida una copia temporal antes del reemplazo.
+- `DatabaseCoordinator` bloquea la creación de nuevas Sessions de KM0 y nuevos checkout SQLAlchemy durante el mantenimiento. `Engine.dispose()` se usa después de comprobar que no quedan conexiones prestadas; el mismo Engine y sessionmaker vuelven a operar tras liberarse la barrera. El launcher documentado `ProyectoKM0.py` usa un bloqueo de archivo del sistema operativo junto al SQLite para impedir dos procesos KM0 con la misma base.
+- Antes del reemplazo se consulta el journal mode; en WAL se verifica `(busy, log, checkpointed)` de `wal_checkpoint(TRUNCATE)`, y siempre se comprueba que `journal_mode=DELETE` se haya aplicado y que no queden `-wal`/`-shm`. La restauración verifica integridad, esquema, journal mode, checkout SQLAlchemy y validación final dentro del bloque de recuperación. Si falla cualquier verificación posterior a instalar el archivo, intenta instalar y verificar el respaldo de seguridad; si esa recuperación no se confirma, conserva el respaldo e informa que se requiere recuperación manual.
+- Una terminación abrupta posterior al reemplazo no activa recuperación automática al siguiente inicio. El respaldo de seguridad permanece en la carpeta de respaldos para restauración manual. Ambos puntos de entrada oficiales (`ProyectoKM0.py` y `taller_bicicletas.main`) usan el bloqueo de instancia. Ese bloqueo y `DatabaseCoordinator` no coordinan herramientas externas ni scripts independientes que abran el SQLite. La interfaz pide cerrar esos programas antes de restaurar; una escritura externa en la ventana entre la preparación y el reemplazo todavía podría perderse y no estar incluida en el respaldo de seguridad.
+- La interfaz deshabilita sus controles mientras ejecuta la restauración. El límite de espera evita bloquear indefinidamente: si hay Sessions o conexiones coordinadas que no se liberan, la operación cancela antes de reemplazar la base.
+- No se agrega respaldo automático al inicio: la arquitectura no registra cambios desde el último respaldo y no puede decidir de forma fiable que una copia esté obsoleta.
+- Las pruebas usan SQLite temporal y cubren creación, nombres únicos, listado, estructura y datos referenciales incorrectos, rutas, sesiones activas, bloqueo de nuevas conexiones, modo DELETE/WAL, checkpoint incompleto, fallo real simulado de `os.replace`, verificación y recuperación fallidas, bloqueo interproceso y reconexión SQLAlchemy. No se cambió el esquema de la base de datos.

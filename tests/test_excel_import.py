@@ -261,7 +261,7 @@ def test_navigation_keeps_existing_shortcuts_and_adds_import_button(tmp_path):
     assert any(button.text() == "Importar datos desde Excel" for button in buttons)
     assert any(button.text() == "Exportar datos a Excel" for button in buttons)
     assert window.buttons[8].isEnabled()
-    assert window.buttons[9].isEnabled() and not window.buttons[10].isEnabled()
+    assert window.buttons[9].isEnabled() and window.buttons[10].isEnabled()
     window.close(); engine.dispose(); app.processEvents()
 
 
