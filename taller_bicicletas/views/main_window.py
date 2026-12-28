@@ -11,6 +11,7 @@ from taller_bicicletas.views.admin_pages import AdminPage
 from taller_bicicletas.views.maintenance_pages import MaintenancePage
 from taller_bicicletas.views.import_pages import ImportPage
 from taller_bicicletas.views.export_pages import ExportPage
+from taller_bicicletas.views.report_pages import ReportPage
 from taller_bicicletas.views.theme import APP_STYLESHEET
 
 MODULES = {
@@ -20,7 +21,7 @@ MODULES = {
 DESCRIPTIONS = {
     "Inicio": "Accede rápidamente a las tareas más frecuentes del taller.",
     "Mantenimientos": "Registra y consulta las órdenes de servicio del taller.",
-    "Reportes": "Los informes del taller estarán disponibles en una próxima etapa.",
+    "Reportes": "Consulta clientes, bicicletas, órdenes, actividad técnica, repuestos y valores registrados.",
     "Respaldos": "Las copias de seguridad estarán disponibles en una próxima etapa.",
 }
 
@@ -65,7 +66,7 @@ class MainWindow(QMainWindow):
         self.buttons = []
         self.admin_pages = {}
         for index, (name, icon) in enumerate(SECTIONS):
-            enabled = name not in {"Reportes", "Respaldos"}
+            enabled = name != "Respaldos"
             button = QPushButton(f"{icon}   {name}")
             button.setObjectName("nav")
             button.setProperty("active", index == 0)
@@ -83,6 +84,8 @@ class MainWindow(QMainWindow):
                 page = MaintenancePage(session_factory)
             elif name == "Exportar a Excel" and session_factory is not None:
                 page = ExportPage(session_factory)
+            elif name == "Reportes" and session_factory is not None:
+                page = ReportPage(session_factory)
             elif module and session_factory is not None:
                 page = AdminPage(module, session_factory)
                 self.admin_pages[module] = page

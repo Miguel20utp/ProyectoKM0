@@ -97,9 +97,43 @@ class ExcelExportService:
         except Exception as exc:
             raise ExcelExportError("No se pudo generar el archivo Excel. Comprueba la base de datos y vuelve a intentarlo.") from exc
 
+    @classmethod
+    def export_report(cls, path: str | Path, name: str, headers, rows, *, filters=None, money_columns=(), date_columns=(), overwrite=False) -> Path:
+        """Exporta las filas ya consultadas en pantalla sin volver a consultar SQLite."""
+        destination = Path(path)
+        if destination.suffix.lower() != ".xlsx":
+            destination = destination.with_suffix(".xlsx")
+        if destination.exists() and not overwrite:
+            raise ExcelExportError("El archivo ya existe. Elige otro nombre para evitar sobrescribirlo.")
+        data = SheetData(name[:31], tuple(headers), tuple(tuple(row) for row in rows), tuple(money_columns), tuple(date_columns))
+        try:
+            wb = Workbook()
+            ws = wb.active
+            ws.title = data.name
+            cls._add_sheet(wb, data, active=ws)
+            if filters:
+                info = wb.create_sheet("Filtros")
+                info.append(("Filtro", "Valor"))
+                for key, value in filters.items():
+                    if value not in (None, "", "Todos"):
+                        info.append((str(key), value.isoformat() if hasattr(value, "isoformat") else str(value)))
+                info.freeze_panes = "A2"
+                info.auto_filter.ref = info.dimensions
+                info.column_dimensions["A"].width = 24
+                info.column_dimensions["B"].width = 40
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            wb.save(destination)
+            return destination
+        except ExcelExportError:
+            raise
+        except (OSError, PermissionError) as exc:
+            raise ExcelExportError("No se pudo guardar el archivo. Revisa los permisos o cierra el archivo si está abierto en Excel.") from exc
+        except Exception as exc:
+            raise ExcelExportError("No se pudo generar el archivo Excel del reporte.") from exc
+
     @staticmethod
-    def _add_sheet(workbook, data: SheetData) -> None:
-        ws = workbook.create_sheet(data.name[:31])
+    def _add_sheet(workbook, data: SheetData, active=None) -> None:
+        ws = active or workbook.create_sheet(data.name[:31])
         ws.append(data.headers)
         for cell in ws[1]:
             cell.font = Font(bold=True, color="263238")

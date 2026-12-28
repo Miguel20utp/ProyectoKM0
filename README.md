@@ -25,7 +25,7 @@ La primera ejecución crea `Documentos/TallerBicicletas/`, con la base `taller_b
 - Registrar y editar bicicletas vinculadas a cliente, marca y tipo con selectores descriptivos; buscar por cédula y filtrar por sus relaciones.
 - Las restricciones de SQLite protegen unicidad e integridad referencial. Si otro registro depende de una entidad, el borrado se informa y se rechaza.
 
-Mantenimientos permite registrar, consultar, editar y eliminar órdenes de servicio con sus repuestos y valores asociados. La importación desde Excel permite agregar clientes, técnicos, marcas, tipos, repuestos y bicicletas con plantillas y revisión previa. La exportación a Excel genera archivos `.xlsx` individuales o un libro completo con ocho hojas. Reportes, impresión y respaldos permanecen pendientes.
+Mantenimientos permite registrar, consultar, editar y eliminar órdenes de servicio con sus repuestos y valores asociados. La importación desde Excel permite agregar clientes, técnicos, marcas, tipos, repuestos y bicicletas con plantillas y revisión previa. La exportación a Excel genera archivos `.xlsx` individuales o un libro completo con ocho hojas. La sección de reportes ofrece consultas sobre información almacenada.
 
 ## Interfaz de KM0
 
@@ -40,6 +40,16 @@ Desde Inicio, selecciona “Importar datos desde Excel”. Puedes descargar una 
 Desde Inicio o el menú lateral, abre “Exportar a Excel”. Selecciona una entidad para crear un archivo individual o “Toda la información (8 hojas)” para incluir clientes, técnicos, marcas, tipos de bicicleta, repuestos, bicicletas, órdenes y detalles de mantenimiento en un solo libro. El diálogo permite elegir ubicación y nombre; si el destino ya existe, la aplicación pregunta antes de reemplazarlo.
 
 Los libros usan encabezados en español, filtros, primera fila congelada, anchos de columna ajustados y tablas de Excel cuando hay registros. Fechas se muestran como día/mes/año y los valores monetarios con dos decimales. Bicicletas y mantenimientos incluyen nombres descriptivos de sus relaciones. Las tablas vacías se exportan con encabezados. La exportación consulta SQLite sin modificar registros ni existencias.
+
+## Reportes
+
+Desde el menú lateral abre “Reportes” y selecciona clientes, bicicletas, mantenimientos, actividad por técnico, repuestos o resumen financiero. Los filtros aparecen según el reporte: búsqueda por nombre o cédula; cliente, marca y tipo de bicicleta; fechas, cliente, técnico, estado y tipo de mantenimiento; o período para actividad técnica y resumen financiero. “Limpiar filtros” restaura la consulta y “Consultar / actualizar” vuelve a leer SQLite.
+
+Los conteos de clientes y bicicletas agrupan órdenes sin multiplicar registros por sus detalles. El reporte de técnico muestra consecutivo, órdenes asignadas, realizadas, pendientes y suma de mano de obra registrada en órdenes realizadas. El reporte de repuestos separa existencias actuales de cantidades y valores históricos guardados en detalles; esos detalles no son movimientos confirmados y el sistema no descuenta existencias automáticamente.
+
+El resumen financiero presenta cantidad de órdenes, mano de obra registrada, valor total registrado, promedio por orden y valores de órdenes realizadas y pendientes. Estos importes provienen de `valor_mano_obra` y `valor_total`; no indican pagos recibidos ni incluyen gastos, impuestos o costos, y no representan ganancias. Las gráficas muestran estados, órdenes por mes, tipos frecuentes y actividad técnica cuando hay datos.
+
+“Exportar resultados a Excel” guarda las mismas filas visibles, con encabezados en español y formato de fechas y dinero. Añade una hoja de referencia con los filtros aplicados. Las consultas de reportes son de solo lectura.
 
 ## Órdenes de mantenimiento
 
@@ -69,4 +79,4 @@ Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administr
 
 ## Estado
 
-Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3, 4.1 y 4.2 están implementadas. Reportes, impresión y respaldos siguen pendientes. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.
+Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3, 4.1, 4.2 y 4.3 están implementadas. Impresión y respaldos siguen pendientes. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.

@@ -34,7 +34,7 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 | 3 | Órdenes de mantenimiento, consulta y detalles de repuestos | **Implementada y verificada** |
 | 4.1 | Importación desde Excel | **Completada; pruebas automatizadas** |
 | 4.2 | Exportación a Excel | **Completada; pruebas automatizadas** |
-| 4.3 | Reportes | Pendiente |
+| 4.3 | Reportes | **Implementada; pruebas automatizadas** |
 | 4.4 | Impresión de órdenes | Pendiente |
 | 5 | Respaldos y restauración, endurecimiento, empaquetado, validación y entrega | Pendiente; no iniciada |
 
@@ -85,7 +85,7 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - `ExcelImportService` lista hojas, valida encabezados y filas, informa número y causa, omite duplicados internos y existentes (incluido correo único), y comprueba relaciones de bicicletas por nombres y cédula.
 - La pantalla accesible desde Inicio permite descargar plantilla, seleccionar archivo y hoja, revisar vista previa, validar y confirmar. Los seis accesos directos anteriores se conservan; Reportes y Respaldos siguen deshabilitados.
 - Los registros válidos se guardan en una operación SQLAlchemy transaccional. En error se hace rollback completo; la importación no actualiza registros ni existencias.
-- Fases 4.3 (reportes) y 4.4 (impresión) permanecen pendientes.
+- Al cierre de Fase 4.1, exportación, reportes e impresión permanecían pendientes.
 
 ### Fase 4.2 — Exportación a Excel
 
@@ -93,4 +93,14 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - Bicicletas, órdenes y detalles incorporan nombres relacionados para facilitar la lectura. Los libros incluyen encabezados en español, filtros, primera fila congelada, anchos acotados, tablas de Excel cuando hay registros, fechas legibles y valores monetarios con dos decimales. Las hojas vacías conservan encabezados y filtros.
 - La pantalla “Exportar a Excel” está en el menú lateral y en Inicio. Permite seleccionar una entidad o toda la información y guardar con el diálogo nativo; pregunta antes de reemplazar un archivo existente.
 - Las pruebas usan bases SQLite temporales y cubren ocho exportaciones individuales, exportación general, encabezados, relaciones, formatos, tablas vacías, errores de escritura y conservación de registros.
-- Reportes (Fase 4.3), impresión (Fase 4.4) y respaldos continúan pendientes.
+- Al cierre de Fase 4.2, reportes, impresión y respaldos permanecían pendientes.
+
+### Fase 4.3 — Reportes
+
+- `ReportService` consulta directamente las entidades existentes con SQLAlchemy y SQLite. Los conteos se agregan por clave foránea sin unir detalles en consultas de órdenes; el reporte de repuestos agrega detalles por repuesto y mantiene separadas las existencias actuales.
+- La pantalla Reportes ofrece clientes (búsqueda por nombre o cédula), bicicletas (cliente, marca y tipo), mantenimientos (rango por fecha de entrada, cliente, técnico, estado y tipo), actividad por técnico (período), repuestos (búsqueda) y resumen financiero (período y técnico). El rango de fechas se valida y los filtros se pueden limpiar o actualizar.
+- El resumen muestra órdenes, estados, valor registrado, clientes y bicicletas. Las visualizaciones Qt presentan estados, órdenes por mes, tipos frecuentes y actividad técnica solo cuando hay registros. No se agregan dependencias de gráficas.
+- Los importes provienen de `valor_mano_obra` y `valor_total`; no significan pagos recibidos, ganancias ni utilidad. La suma histórica de repuestos en detalles no implica salida real de inventario. No se cambian existencias, creación de órdenes ni esquema.
+- La exportación recibe las filas ya consultadas en pantalla y añade los filtros como referencia en una hoja aparte. No altera las exportaciones individuales ni generales de Fase 4.2.
+- Pruebas con SQLite temporal cubren reportes, filtros, importes decimales, duplicaciones, ausencia de datos, exportación, navegación y solo lectura.
+- La Fase 4.3 queda implementada. Impresión (4.4) y respaldos (5) permanecen pendientes.
