@@ -3,13 +3,14 @@
 import logging
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 
 from PySide6.QtCore import QDate, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
     QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
-    QMessageBox, QPushButton, QSpinBox, QTableWidget, QTableWidgetItem,
+    QMessageBox, QPushButton, QScrollArea, QSpinBox, QTableWidget, QTableWidgetItem,
     QVBoxLayout, QWidget,
 )
 from sqlalchemy import select
@@ -72,10 +73,20 @@ class MaintenanceDialog(QDialog):
         self.parts = []
         self.detail_values = []
         self.setWindowTitle("Editar orden de servicio" if record else "Registrar orden de servicio")
-        self.resize(960, 760)
-        root = QVBoxLayout(self)
-        root.setContentsMargins(24, 20, 24, 20)
+        self.resize(860, 540)
+        self.setMinimumSize(620, 420)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(18, 14, 18, 14)
+        outer.setSpacing(8)
+        scroll = QScrollArea()
+        scroll.setObjectName("maintenanceFormScroll")
+        scroll.setWidgetResizable(True)
+        content = QWidget()
+        root = QVBoxLayout(content)
+        root.setContentsMargins(4, 4, 8, 8)
         root.setSpacing(10)
+        outer.addWidget(scroll, 1)
+        scroll.setWidget(content)
 
         client_box = QFrame(); client_box.setObjectName("panel")
         client_layout = QGridLayout(client_box)
@@ -102,18 +113,21 @@ class MaintenanceDialog(QDialog):
         self.entry = QDateEdit(); self.entry.setCalendarPopup(True); self.entry.setDisplayFormat("yyyy-MM-dd"); self.entry.setDate(QDate.currentDate())
         self.has_exit = QCheckBox("Registrar fecha de salida")
         self.exit_date = QDateEdit(); self.exit_date.setCalendarPopup(True); self.exit_date.setDisplayFormat("yyyy-MM-dd"); self.exit_date.setDate(QDate.currentDate()); self.exit_date.setEnabled(False)
-        self.done = QCheckBox("Mantenimiento realizado")
+        self.done_check = QCheckBox("Mantenimiento realizado")
         self.labor = QDoubleSpinBox(); self.labor.setDecimals(2); self.labor.setRange(0, 99999999.99); self.labor.setPrefix("$ ")
-        for label, widget in (("Técnico", self.technician), ("Tipo de mantenimiento", self.kind), ("Observaciones", self.observations), ("Fecha de entrada", self.entry), ("Fecha de salida", self.exit_date), ("Mano de obra", self.labor)):
+        for label, widget in (("Técnico", self.technician), ("Tipo de mantenimiento", self.kind), ("Observaciones", self.observations), ("Fecha de entrada", self.entry)):
             info_form.addRow(label, widget)
-        info_form.addRow("Estado", self.done)
+        info_form.addRow("Registrar fecha de salida", self.has_exit)
+        info_form.addRow("Fecha de salida", self.exit_date)
+        info_form.addRow("Mano de obra", self.labor)
+        info_form.addRow("Estado", self.done_check)
         root.addWidget(info_box)
 
         part_box = QFrame(); part_box.setObjectName("panel")
         part_layout = QVBoxLayout(part_box)
         part_layout.addWidget(QLabel("4. Repuestos utilizados"))
         self.part_table = QTableWidget(0, 4); self.part_table.setHorizontalHeaderLabels(("Repuesto", "Cantidad", "Precio unitario", "Subtotal"))
-        self.part_table.setSelectionBehavior(QTableWidget.SelectRows); self.part_table.setSelectionMode(QTableWidget.SingleSelection); self.part_table.setEditTriggers(QTableWidget.NoEditTriggers); self.part_table.horizontalHeader().setStretchLastSection(True)
+        self.part_table.setSelectionBehavior(QTableWidget.SelectRows); self.part_table.setSelectionMode(QTableWidget.SingleSelection); self.part_table.setEditTriggers(QTableWidget.NoEditTriggers); self.part_table.setMinimumHeight(120); self.part_table.horizontalHeader().setStretchLastSection(True)
         part_layout.addWidget(self.part_table)
         part_actions = QHBoxLayout(); self.add_part = QPushButton("Agregar repuesto"); self.add_part.setObjectName("secondary"); self.edit_part = QPushButton("Modificar seleccionado"); self.edit_part.setObjectName("secondary"); self.remove_part = QPushButton("Quitar seleccionado"); self.remove_part.setObjectName("danger")
         for button in (self.add_part, self.edit_part, self.remove_part): part_actions.addWidget(button)
@@ -125,7 +139,9 @@ class MaintenanceDialog(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.Save | QDialogButtonBox.Cancel)
         buttons.button(QDialogButtonBox.Save).setText("Guardar orden")
         buttons.button(QDialogButtonBox.Cancel).setText("Cancelar")
-        buttons.accepted.connect(self.accept); buttons.rejected.connect(self.reject); root.addWidget(buttons)
+        buttons.accepted.connect(self.accept); buttons.rejected.connect(self.reject); outer.addWidget(buttons)
+        self.button_box = buttons
+        self.form_scroll = scroll
 
         with session_factory() as session:
             self.parts = MaintenanceService(session).list_parts()
@@ -143,7 +159,7 @@ class MaintenanceDialog(QDialog):
                 self.bike.setCurrentIndex(max(0, self.bike.findData(managed.id_bici)))
                 self.technician.setCurrentIndex(max(0, self.technician.findData(managed.ced_tecnico)))
                 self.kind.setText(managed.tipo_mante); self.observations.setText(managed.observaciones or "")
-                self.entry.setDate(_qdate(managed.fecha_entrada)); self.done.setChecked(managed.se_realizo)
+                self.entry.setDate(_qdate(managed.fecha_entrada)); self.done_check.setChecked(managed.se_realizo)
                 self.labor.setValue(float(managed.valor_mano_obra))
                 if managed.fecha_salida:
                     self.has_exit.setChecked(True); self.exit_date.setDate(_qdate(managed.fecha_salida))
@@ -203,7 +219,7 @@ class MaintenanceDialog(QDialog):
         labor = Decimal(str(self.labor.value())); self.summary.setText(f"Repuestos: $ {subtotal:.2f}   |   Mano de obra: $ {labor:.2f}   |   Total: $ {subtotal + labor:.2f}")
 
     def values(self):
-        return ({"ced_cliente": self.client_id.text().strip(), "id_bici": self.bike.currentData(), "ced_tecnico": self.technician.currentData(), "tipo_mante": self.kind.text(), "observaciones": self.observations.text(), "fecha_entrada": _python_date(self.entry), "fecha_salida": _python_date(self.exit_date) if self.has_exit.isChecked() else None, "se_realizo": self.done.isChecked(), "valor_mano_obra": Decimal(str(self.labor.value()))}, self.detail_values)
+        return ({"ced_cliente": self.client_id.text().strip(), "id_bici": self.bike.currentData(), "ced_tecnico": self.technician.currentData(), "tipo_mante": self.kind.text(), "observaciones": self.observations.text(), "fecha_entrada": _python_date(self.entry), "fecha_salida": _python_date(self.exit_date) if self.has_exit.isChecked() else None, "se_realizo": self.done_check.isChecked(), "valor_mano_obra": Decimal(str(self.labor.value()))}, self.detail_values)
 
 
 class MaintenancePage(QWidget):
@@ -275,6 +291,7 @@ class MaintenancePage(QWidget):
             else:
                 QMessageBox.information(self, "PDF guardado", f"Se guardó el documento:\n{saved}")
         except PDFExportError as exc:
+            logger.warning("No se pudo escribir el PDF de la orden %s", record.num_orden, exc_info=True)
             QMessageBox.warning(self, "No se pudo generar el PDF", str(exc))
 
     def save_pdf(self): self._generate_pdf()
@@ -291,18 +308,21 @@ class MaintenancePage(QWidget):
 
     def _open(self, record=None):
         dialog = MaintenanceDialog(self.session_factory, record, self)
-        if dialog.exec() != QDialog.Accepted: return
-        values, parts = dialog.values()
-        try:
-            with self.session_factory() as session:
-                managed = session.get(Mantenimiento, record.num_orden) if record else None
-                MaintenanceService(session).save(values, parts, managed)
-        except MaintenanceValidationError as exc:
-            QMessageBox.warning(self, "Revisa la información", str(exc)); return
-        except Exception:
-            logger.exception("Error al guardar una orden de mantenimiento")
-            QMessageBox.critical(self, "No se pudo guardar", "Ocurrió un problema al guardar la orden. Revisa el registro de la aplicación."); return
-        self.refresh(); QMessageBox.information(self, "Guardado", "La orden se guardó correctamente.")
+        while dialog.exec() == QDialog.Accepted:
+            values, parts = dialog.values()
+            try:
+                with self.session_factory() as session:
+                    managed = session.get(Mantenimiento, record.num_orden) if record else None
+                    MaintenanceService(session).save(values, parts, managed)
+            except MaintenanceValidationError as exc:
+                QMessageBox.warning(dialog, "Revisa la información", str(exc))
+                continue
+            except Exception:
+                logger.exception("Error al guardar una orden de mantenimiento")
+                QMessageBox.critical(dialog, "No se pudo guardar", "Ocurrió un problema al guardar la orden. Revisa el registro de la aplicación.")
+                continue
+            self.refresh(); QMessageBox.information(self, "Guardado", "La orden se guardó correctamente.")
+            return
 
     def view_record(self):
         record = self.selected()

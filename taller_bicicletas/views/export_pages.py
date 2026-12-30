@@ -59,6 +59,7 @@ class ExportPage(QWidget):
                 saved = ExcelExportService.export(session, path, module, overwrite=overwrite)
             QMessageBox.information(self, "Exportación terminada", f"Se guardó el archivo:\n{saved}")
         except ExcelExportError as exc:
+            logger.warning("No se pudo escribir la exportación Excel en %s", path, exc_info=True)
             QMessageBox.warning(self, "No se pudo exportar", str(exc))
         except Exception:
             logger.exception("Falló la exportación Excel")

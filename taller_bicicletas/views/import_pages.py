@@ -114,6 +114,7 @@ class ImportPage(QDialog):
             ExcelImportService.create_template(module, filename)
             QMessageBox.information(self, "Plantilla lista", "La plantilla se guardó correctamente.")
         except (OSError, ExcelImportError):
+            logger.exception("No se pudo escribir la plantilla Excel en %s", filename)
             QMessageBox.warning(self, "No se pudo guardar", "No fue posible guardar la plantilla en esa ubicación.")
 
     def select_file(self):
@@ -138,6 +139,7 @@ class ImportPage(QDialog):
             if sheets:
                 self.validate_file()
         except ExcelImportError as exc:
+            logger.warning("No se pudo abrir el archivo Excel %s", filename, exc_info=True)
             self.analysis = None
             self.import_button.setEnabled(False)
             QMessageBox.warning(self, "No se pudo abrir el archivo", str(exc))
@@ -151,6 +153,7 @@ class ImportPage(QDialog):
                 self.analysis = ExcelImportService(session).analyze(self.path, self.module.currentData(), self.sheet.currentText())
             self.show_analysis()
         except ExcelImportError as exc:
+            logger.warning("No se pudo validar el archivo Excel %s", self.path, exc_info=True)
             self.analysis = None
             self.preview.clear()
             self.preview.setRowCount(0)

@@ -1,10 +1,12 @@
 from pathlib import Path
+import logging
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from taller_bicicletas.core.config import Settings
 from taller_bicicletas.core.paths import AppPaths
+from taller_bicicletas.core.logging_config import configure_logging
 from taller_bicicletas.models.entities import Cliente, Tecnico, TipoBicicleta, MarcaBicicleta, Bicicleta
 from taller_bicicletas.services.database_service import initialize_storage
 
@@ -42,3 +44,23 @@ def test_settings_read_environment(monkeypatch):
     settings = Settings.from_environment()
     assert settings.log_level == "DEBUG"
     assert settings.database_url == "sqlite:///custom.db"
+
+
+def test_logging_works_without_stderr(tmp_path, monkeypatch):
+    monkeypatch.setattr("sys.stderr", None)
+    configure_logging(tmp_path / "Logs")
+    logging.getLogger("km0.test").error("fallo de prueba")
+    for handler in logging.getLogger().handlers:
+        handler.flush()
+    assert "fallo de prueba" in (tmp_path / "Logs" / "taller.log").read_text(encoding="utf-8")
+
+
+def test_startup_reports_user_folder_permission_failure(monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    from taller_bicicletas import main as application
+
+    monkeypatch.setattr(application.AppPaths, "create", lambda: (_ for _ in ()).throw(PermissionError("denied")))
+    messages = []
+    monkeypatch.setattr(QMessageBox, "critical", lambda *args: messages.append(args))
+    assert application.main() == 1
+    assert "permiso" in messages[0][2].lower()

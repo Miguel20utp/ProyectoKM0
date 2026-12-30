@@ -385,4 +385,3 @@ class BackupService:
                     stage.unlink(missing_ok=True)
                 except OSError:
                     pass
-

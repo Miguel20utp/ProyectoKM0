@@ -16,6 +16,15 @@ python ProyectoKM0.py
 
 En macOS/Linux, activa el entorno con `source .venv/bin/activate` y ejecuta `python ProyectoKM0.py`.
 
+### Guía rápida para el taller
+
+1. **Instalar y abrir:** en el paquete de Windows, copia la carpeta `KM0` completa a una ubicación fija y abre `KM0.exe`. La primera apertura prepara las carpetas de trabajo dentro de Documentos. Para usar el código fuente, sigue los comandos de Python de arriba.
+2. **Respaldar:** abre “Respaldos” y pulsa “Crear respaldo”. Conserva una copia de los archivos `.db` de la carpeta `Documentos/TallerBicicletas/Respaldos` en otro dispositivo o ubicación segura.
+3. **Restaurar:** en “Respaldos”, selecciona una copia y pulsa “Restaurar respaldo seleccionado”. Confirma solo después de revisar la fecha. KM0 crea una copia de seguridad de los datos actuales antes de restaurar.
+4. **Actualizar:** cierra KM0, conserva la carpeta `Documentos/TallerBicicletas` y reemplaza solo la carpeta del programa por la nueva versión. Abre KM0 y comprueba tus datos. No elimines la carpeta de Documentos al actualizar.
+
+La base de datos y los respaldos están fuera de la carpeta del programa. Antes de actualizar o mover el equipo, crea y conserva un respaldo.
+
 La primera ejecución crea `Documentos/TallerBicicletas/`, con la base `taller_bicicletas.sqlite3` y las carpetas `Exportaciones`, `Importaciones`, `Respaldos`, `Reportes` y `Logs`. En Windows se consulta la ubicación conocida de Documentos, incluso si está redirigida. `TALLER_DOCUMENTS_DIR` permite indicar una carpeta alternativa para pruebas o instalaciones administradas.
 
 Para producir PDF se instala ReportLab (declarado en `requirements.txt`). `pypdf` está declarado en `requirements-dev.txt` y se usa en pruebas para leer y verificar los documentos.
@@ -39,7 +48,7 @@ La sustitución se hace con un archivo preparado en la misma carpeta del archivo
 
 ## Interfaz de KM0
 
-La ventana usa un menú lateral oscuro y pantallas claras con controles amplios y etiquetas en español. El inicio ofrece accesos directos para registrar y consultar clientes, bicicletas y repuestos, además de importar datos desde Excel. Las páginas administrativas mantienen sus operaciones de crear, buscar, editar y eliminar; las bicicletas muestran listas con nombres de clientes, marcas y tipos. Mantenimientos permite buscar por orden, cédula o nombre, filtrar por estado y fecha, y abrir el detalle completo con repuestos.
+La ventana usa un menú lateral oscuro y pantallas claras con controles amplios y etiquetas en español. En Windows, los selectores de archivo usan los diálogos nativos del sistema y su idioma configurado. El inicio ofrece accesos directos para registrar y consultar clientes, bicicletas y repuestos, además de importar datos desde Excel. Las páginas administrativas mantienen sus operaciones de crear, buscar, editar y eliminar; las bicicletas muestran listas con nombres de clientes, marcas y tipos. Mantenimientos permite buscar por orden, cédula o nombre, filtrar por estado y fecha, y abrir el detalle completo con repuestos.
 
 ### Importación desde Excel
 
@@ -66,7 +75,7 @@ El resumen financiero presenta cantidad de órdenes, mano de obra registrada, va
 ## Órdenes de mantenimiento
 
 - Busca al cliente por cédula y muestra sus datos de contacto. Solo se listan las bicicletas asociadas a esa persona.
-- Asigna un técnico registrado y captura tipo, observaciones, fechas, estado y mano de obra. El estado inicia pendiente; al marcar la orden como realizada, la fecha de salida es obligatoria.
+- Asigna un técnico registrado y captura tipo, observaciones, fechas, estado y mano de obra. La fecha de salida es opcional mientras no se registre; al marcar la orden como realizada, se solicita y valida antes de guardar. El control interno del estado se llama `done_check` para no interferir con `QDialog.done`.
 - Agrega, modifica y quita repuestos; se guarda el identificador del repuesto, cantidad y precio cobrado. El sistema calcula subtotales y total de la orden con precisión decimal.
 - La orden y sus detalles se guardan en una transacción. Las cantidades deben ser enteros positivos y no se admiten repuestos repetidos. Las fechas deben ser válidas y coherentes con el estado; los valores monetarios respetan `Numeric(10,2)`. El stock se conserva sin cambios.
 - Eliminar una orden confirma la acción y la relación configurada elimina sus detalles asociados.
@@ -93,8 +102,12 @@ Variables opcionales: `TALLER_DATABASE_URL` (URL SQLAlchemy, normalmente no nece
 python -m pytest
 ```
 
-Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administrativo, órdenes, detalles, totales, filtros, validaciones, integridad referencial, respaldos y restauración con SQLite temporal, navegación con Qt en modo offscreen y documentos PDF (contenido, importes, caracteres españoles, filtros, paginación y errores de escritura). La suite completa se ejecuta con `python -m pytest -v` desde `.venv`.
+Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administrativo, órdenes, detalles, totales, filtros, validaciones, integridad referencial, respaldos y restauración con SQLite temporal, navegación con Qt en modo offscreen y documentos PDF (contenido, importes, caracteres españoles, filtros, paginación, errores de escritura y clics de los tres botones PDF de mantenimiento). También hacen clic en los botones habilitados de todas las pantallas y capturan excepciones de slots. Última ejecución registrada: **157 passed, 1 skipped**; la omitida requiere crear enlaces simbólicos, no disponible en ese entorno. Para ejecutar la suite: `python -m pytest -v` desde `.venv`.
+
+## Construcción para Windows
+
+Con Windows y el entorno virtual del proyecto activo, instala las dependencias de desarrollo y ejecuta `powershell -ExecutionPolicy Bypass -File .\construir_windows.ps1`. PyInstaller produce el paquete de carpeta sin consola en `dist\KM0\`; el punto de entrada es `dist\KM0\KM0.exe`. Copia la carpeta `KM0` completa para distribuirla. El archivo `KM0.spec` define el paquete; no se incluyen las carpetas de pruebas, `referencia-clientes/` ni archivos de datos del repositorio.
 
 ## Estado
 
-Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3, 4.1 a 4.4 y 5.1 están implementadas. Los archivos Excel y el ZIP heredados están excluidos del control de versiones por contener potencialmente información personal.
+Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3, 4.1 a 4.4 y 5.1 están implementadas; la Fase 5.2 está en validación y pendiente de auditoría independiente. `ACTIVIDAD DIARIA.xlsm` está versionado como archivo de referencia. Otros libros personales y `clientes-bici.zip` permanecen excluidos.

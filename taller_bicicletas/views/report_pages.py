@@ -195,7 +195,9 @@ class ReportPage(QWidget):
         try:
             saved = ExcelExportService.export_report(path, ReportService.REPORTS[report], HEADERS[report], self.current_rows, filters={k: v for k, v in self.current_filters.items() if v not in (None, "", "todos")}, money_columns=money_cols, date_columns=date_cols, overwrite=overwrite)
             QMessageBox.information(self, "Exportación terminada", f"Se guardó el archivo:\n{saved}")
-        except ExcelExportError as exc: QMessageBox.warning(self, "No se pudo exportar", str(exc))
+        except ExcelExportError as exc:
+            logger.warning("No se pudo escribir la exportación Excel del reporte %s", report, exc_info=True)
+            QMessageBox.warning(self, "No se pudo exportar", str(exc))
 
     def _export_pdf(self, destination=None, open_after=False):
         report = self.report.currentData(); label = ReportService.REPORTS[report].replace(" ", "_")
@@ -241,6 +243,7 @@ class ReportPage(QWidget):
             else:
                 QMessageBox.information(self, "PDF guardado", f"Se guardó el reporte:\n{saved}")
         except PDFExportError as exc:
+            logger.warning("No se pudo escribir el PDF del reporte %s", report, exc_info=True)
             QMessageBox.warning(self, "No se pudo exportar", str(exc))
 
     def export_pdf(self): self._export_pdf()

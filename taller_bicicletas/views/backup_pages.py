@@ -85,6 +85,7 @@ class BackupPage(QWidget):
             self.refresh()
             QMessageBox.information(self, "Respaldo creado", "El respaldo se creó correctamente.")
         except BackupError as exc:
+            logger.warning("No se pudo crear el respaldo en %s", self.backup_dir, exc_info=True)
             QMessageBox.warning(self, "No se pudo crear el respaldo", str(exc))
         finally:
             self._set_busy(False)

@@ -1,4 +1,4 @@
-﻿# Plan de desarrollo — Taller Bicicletas
+# Plan de desarrollo — Taller Bicicletas
 
 ## Arquitectura aprobada
 
@@ -37,7 +37,7 @@ Los datos de usuario se guardan en `Documentos/TallerBicicletas`, detectando la 
 | 4.3 | Reportes | **Implementada; pruebas automatizadas** |
 | 4.4 | Impresión y generación de PDF | **Implementada; pruebas automatizadas** |
 | 5.1 | Respaldos manuales, validación y restauración segura de SQLite | **Implementada; pruebas automatizadas** |
-| 5.2 | Endurecimiento, empaquetado, validación y entrega | Pendiente |
+| 5.2 | Endurecimiento, empaquetado, validación y entrega | **Implementada; validada en el equipo de desarrollo; falta probar en un equipo sin Python** |
 
 ## Auditoría de la base recibida
 
@@ -128,3 +128,16 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 - La interfaz deshabilita sus controles mientras ejecuta la restauración. El límite de espera evita bloquear indefinidamente: si hay Sessions o conexiones coordinadas que no se liberan, la operación cancela antes de reemplazar la base.
 - No se agrega respaldo automático al inicio: la arquitectura no registra cambios desde el último respaldo y no puede decidir de forma fiable que una copia esté obsoleta.
 - Las pruebas usan SQLite temporal y cubren creación, nombres únicos, listado, estructura y datos referenciales incorrectos, rutas, sesiones activas, bloqueo de nuevas conexiones, modo DELETE/WAL, checkpoint incompleto, fallo real simulado de `os.replace`, verificación y recuperación fallidas, bloqueo interproceso y reconexión SQLAlchemy. No se cambió el esquema de la base de datos.
+
+### Fase 5.2 — Endurecimiento, empaquetado, validación y entrega
+
+- `configure_logging` escribe en el archivo de Logs y tiene cobertura para `sys.stderr is None`; el inicio informa si falla la preparación de las carpetas de Documentos.
+- `KM0.spec` y `construir_windows.ps1` empaquetan en modo carpeta y sin consola. `build/` y `dist/` están excluidos de Git.
+- La suite completa ejecutada en esta revisión: **157 passed, 1 skipped**. La prueba omitida requiere enlaces simbólicos no disponibles en el entorno. Se añadieron pruebas de clic para “Vista previa / imprimir PDF”, “Guardar orden PDF” y “Comprobante informativo”; comprueban la creación del documento y fallan si se captura una excepción de slot. Otra prueba pulsa todos los botones habilitados de las pantallas y también falla ante excepciones capturadas de slots.
+- Se corrigió el uso de `Path` en los diálogos de guardado PDF. El atributo interno del estado del diálogo de mantenimiento pasó de `self.done` a `self.done_check`, dejando libre `QDialog.done`; se conserva el registro opcional de fecha de salida y se valida al marcar el mantenimiento como realizado.
+- Se mantiene la paleta clara y se retiró `AA_DontUseNativeDialogs` para permitir los selectores nativos de Windows. La ruta del icono SVG de casilla va entre comillas en `url()`.
+- Se ejecutó una revisión equivalente de nombres globales sin definir mediante `symtable` porque `pyflakes` no está instalado en `.venv`; no se encontraron incidencias. También pasó `compileall`.
+- El ejecutable se reconstruyó con el script del proyecto en `dist/KM0/KM0.exe`. No se hizo una validación manual de arranque o flujos del ejecutable en esta revisión.
+- La fecha de salida de mantenimiento es opcional en órdenes pendientes y obligatoria cuando se marcan como realizadas. La documentación de uso describe este comportamiento y el tema claro.
+- No se cambió el esquema de SQLite ni se agregaron funciones de facturación, pagos o descuento de existencias. La fase sigue pendiente de validación manual del paquete y auditoría independiente.
+- Validación manual posterior del ejecutable en el equipo de desarrollo, sin incidencias pendientes. Falta probar en un equipo sin Python.

@@ -11,6 +11,7 @@ from taller_bicicletas.core.single_instance import InstanceLockError, SingleInst
 from taller_bicicletas.services.database_service import initialize_storage
 from taller_bicicletas.database.session import make_session_factory
 from taller_bicicletas.views.main_window import MainWindow
+from taller_bicicletas.views.theme import configure_application
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,8 @@ def _handle_uncaught_exception(exc_type, exc_value, exc_traceback) -> None:
 
 
 def _run_application(settings: Settings, paths: AppPaths) -> int:
+    app = QApplication.instance() or QApplication(sys.argv)
+    configure_application(app)
     configure_logging(paths.logs, settings.log_level)
     sys.excepthook = _handle_uncaught_exception
     try:
@@ -30,12 +33,9 @@ def _run_application(settings: Settings, paths: AppPaths) -> int:
         logger.info("Base de datos lista")
     except Exception:
         logger.exception("No fue posible inicializar la base de datos")
-        app = QApplication.instance() or QApplication(sys.argv)
         QMessageBox.critical(None, "Error de inicio", "No fue posible preparar la base de datos. Revisa el archivo de registro en Documentos/TallerBicicletas/Logs.")
         return 1
-    app = QApplication.instance() or QApplication(sys.argv)
     app.setApplicationName(settings.app_name)
-    app.setStyle("Fusion")
     window = MainWindow(make_session_factory(engine), engine=engine, backup_dir=paths.respaldos)
     window.show()
     result = app.exec()
@@ -45,16 +45,29 @@ def _run_application(settings: Settings, paths: AppPaths) -> int:
 
 def main() -> int:
     settings = Settings.from_environment()
-    paths = AppPaths.create()
+    try:
+        paths = AppPaths.create()
+    except OSError:
+        app = QApplication.instance() or QApplication(sys.argv)
+        configure_application(app)
+        QMessageBox.critical(
+            None,
+            "No se pudo iniciar KM0",
+            "No fue posible crear las carpetas de trabajo en Documentos. "
+            "Revisa que la ubicación exista y tengas permiso para guardar allí.",
+        )
+        return 1
     guard = SingleInstanceGuard(lock_path_for_database(settings.database_url, paths.database, paths.root))
     try:
         acquired = guard.acquire()
     except InstanceLockError as exc:
-        QApplication.instance() or QApplication(sys.argv)
+        app = QApplication.instance() or QApplication(sys.argv)
+        configure_application(app)
         QMessageBox.critical(None, "No se pudo iniciar KM0", str(exc))
         return 1
     if not acquired:
-        QApplication.instance() or QApplication(sys.argv)
+        app = QApplication.instance() or QApplication(sys.argv)
+        configure_application(app)
         QMessageBox.warning(None, "KM0 ya está abierto", "Cierra la ventana de KM0 que ya está abierta antes de iniciar otra.")
         return 1
     try:
