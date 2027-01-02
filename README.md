@@ -29,6 +29,8 @@ La primera ejecución crea `Documentos/TallerBicicletas/`, con la base `taller_b
 
 Para producir PDF se instala ReportLab (declarado en `requirements.txt`). `pypdf` está declarado en `requirements-dev.txt` y se usa en pruebas para leer y verificar los documentos.
 
+La versión visible de la aplicación se define en `taller_bicicletas.__version__`. El manual de uso está en [`docs/MANUAL.tex`](docs/MANUAL.tex) y se puede compilar en Overleaf.
+
 ## Funcionalidades administrativas
 
 - Crear, consultar, buscar, editar y eliminar clientes y técnicos, con consecutivo de técnico generado automáticamente.
@@ -48,7 +50,7 @@ La sustitución se hace con un archivo preparado en la misma carpeta del archivo
 
 ## Interfaz de KM0
 
-La ventana usa un menú lateral oscuro y pantallas claras con controles amplios y etiquetas en español. En Windows, los selectores de archivo usan los diálogos nativos del sistema y su idioma configurado. El inicio ofrece accesos directos para registrar y consultar clientes, bicicletas y repuestos, además de importar datos desde Excel. Las páginas administrativas mantienen sus operaciones de crear, buscar, editar y eliminar; las bicicletas muestran listas con nombres de clientes, marcas y tipos. Mantenimientos permite buscar por orden, cédula o nombre, filtrar por estado y fecha, y abrir el detalle completo con repuestos.
+La ventana usa un menú lateral oscuro y pantallas claras con controles amplios y etiquetas en español. Los selectores de archivos usan los diálogos nativos de Windows y los botones estándar de Qt conservan sus etiquetas en español. El inicio ofrece accesos directos para registrar y consultar clientes, bicicletas y repuestos, además de importar datos desde Excel. Las páginas administrativas mantienen sus operaciones de crear, buscar, editar y eliminar; las bicicletas muestran listas con nombres de clientes, marcas y tipos. Mantenimientos permite buscar por orden, cédula o nombre, filtrar por estado y fecha, y abrir el detalle completo con repuestos. Los filtros de fecha inician vacíos, abren el calendario en el mes actual y se pueden limpiar.
 
 ### Importación desde Excel
 
@@ -108,6 +110,8 @@ Las pruebas cubren configuración, rutas, esquema y persistencia, CRUD administr
 
 Con Windows y el entorno virtual del proyecto activo, instala las dependencias de desarrollo y ejecuta `powershell -ExecutionPolicy Bypass -File .\construir_windows.ps1`. PyInstaller produce el paquete de carpeta sin consola en `dist\KM0\`; el punto de entrada es `dist\KM0\KM0.exe`. Copia la carpeta `KM0` completa para distribuirla. El archivo `KM0.spec` define el paquete; no se incluyen las carpetas de pruebas, `referencia-clientes/` ni archivos de datos del repositorio.
 
+Con Inno Setup instalado, ejecuta `powershell -ExecutionPolicy Bypass -File .\construir_instalador.ps1` para crear el instalador por usuario en `dist\KM0-Instalador-<versión>.exe`. El instalador ofrece un acceso directo opcional en el escritorio y agrega uno al menú Inicio. Actualizar o desinstalar conserva `Documentos\TallerBicicletas`. El instalador generado dentro de `dist\` no se versiona.
+
 ## Estado
 
-Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. Las fases 1, 2, 2.5, 3, 4.1 a 4.4 y 5.1 están implementadas; la Fase 5.2 está en validación y pendiente de auditoría independiente. `ACTIVIDAD DIARIA.xlsm` está versionado como archivo de referencia. Otros libros personales y `clientes-bici.zip` permanecen excluidos.
+Consulta `PLAN_DESARROLLO.md` para el alcance y avance de las fases. `ACTIVIDAD DIARIA.xlsm` está versionado como archivo de referencia. Otros libros personales y `clientes-bici.zip` permanecen excluidos.

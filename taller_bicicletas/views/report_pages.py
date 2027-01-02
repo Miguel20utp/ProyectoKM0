@@ -60,14 +60,15 @@ class ReportPage(QWidget):
             cell = QWidget(); cell_layout = QVBoxLayout(cell); cell_layout.setContentsMargins(0, 0, 0, 0); cell_layout.setSpacing(3)
             caption = QLabel(label); cell_layout.addWidget(caption); cell_layout.addWidget(widget)
             grid.addWidget(cell, i // 5, i % 5); self.field_rows[widget] = cell
-        actions = QHBoxLayout()
+        actions = QGridLayout(); actions.setHorizontalSpacing(8); actions.setVerticalSpacing(8)
         self.update_button = QPushButton("Consultar / actualizar"); self.update_button.setObjectName("primary"); self.update_button.clicked.connect(self.refresh)
         self.clear_button = QPushButton("Limpiar filtros"); self.clear_button.setObjectName("secondary"); self.clear_button.clicked.connect(self.clear_filters)
         self.export_button = QPushButton("Exportar resultados a Excel"); self.export_button.setObjectName("secondary"); self.export_button.clicked.connect(self.export_results)
         self.pdf_button = QPushButton("Guardar reporte en PDF"); self.pdf_button.setObjectName("secondary"); self.pdf_button.clicked.connect(self.export_pdf)
         self.print_button = QPushButton("Vista previa / imprimir PDF"); self.print_button.setObjectName("secondary"); self.print_button.clicked.connect(self.preview_pdf)
-        actions.addWidget(self.update_button); actions.addWidget(self.clear_button); actions.addWidget(self.export_button); actions.addWidget(self.pdf_button); actions.addWidget(self.print_button); actions.addStretch(1)
-        grid.addLayout(actions, 2, 0, 1, 5); root.addWidget(controls)
+        for position, button in enumerate((self.update_button, self.clear_button, self.export_button, self.pdf_button, self.print_button)):
+            actions.addWidget(button, position // 3, position % 3)
+        grid.addLayout(actions, 2, 0, 2, 5); root.addWidget(controls)
 
         self.summary = QLabel(); self.summary.setWordWrap(True); self.summary.setObjectName("subtitle"); root.addWidget(self.summary)
         self.chart_panel = QFrame(); self.chart_panel.setObjectName("panel"); self.chart_layout = QGridLayout(self.chart_panel); self.chart_layout.setContentsMargins(14, 8, 14, 8); root.addWidget(self.chart_panel)
@@ -78,7 +79,9 @@ class ReportPage(QWidget):
     @staticmethod
     def _date_edit():
         control = QDateEdit(); control.setCalendarPopup(True); control.setDisplayFormat("dd/MM/yyyy"); control.setSpecialValueText("Sin fecha")
-        control.setMinimumDate(QDate(1900, 1, 1)); control.setDate(QDate(1900, 1, 1)); return control
+        control.setMinimumDate(QDate(1900, 1, 1)); control.setDate(control.minimumDate())
+        control.calendarWidget().setCurrentPage(QDate.currentDate().year(), QDate.currentDate().month())
+        return control
 
     @staticmethod
     def _date_value(control):

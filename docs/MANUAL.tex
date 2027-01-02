@@ -1,0 +1,88 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{geometry}
+\usepackage{graphicx}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{url}
+\geometry{margin=2.4cm}
+\setlist{itemsep=2pt,topsep=4pt}
+\hypersetup{colorlinks=true,linkcolor=black,urlcolor=blue}
+\title{Manual de usuario\\KM0 -- Taller Bicicletas}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Instalar y abrir KM0}
+Ejecute el instalador de KM0. La instalación se realiza en la carpeta de programas de su usuario y no pide permisos de administrador. Puede crear un acceso directo en el escritorio y siempre agrega uno al menú Inicio. Abra \textbf{KM0 -- Taller Bicicletas} desde Inicio o desde el acceso directo.
+
+Los datos del taller se guardan por separado en la carpeta \path{Documentos/TallerBicicletas}. Instalar una versión nueva o desinstalar KM0 no elimina esa carpeta. Antes de quitarla manualmente, haga un respaldo.
+
+% CAPTURA: instalador o primera apertura de KM0.
+\begin{center}\fbox{\parbox[c][4cm][c]{0.88\linewidth}{\centering Lugar para captura: ventana principal de KM0}}\end{center}
+
+\section{Clientes}
+Abra \textbf{Clientes} en el menú. Use \textbf{Registrar} para ingresar cédula, nombre, celular y correo. La cédula, el nombre y el correo electrónico son obligatorios; el correo debe tener formato válido y ser único. El celular es opcional. La tabla permite buscar, seleccionar una persona, editar sus datos o eliminarla. KM0 avisa si otra información del taller depende de ese cliente y no permite borrar registros relacionados.
+
+% CAPTURA: lista y formulario de clientes.
+\begin{center}\fbox{\parbox[c][4cm][c]{0.88\linewidth}{\centering Lugar para captura: pantalla Clientes}}\end{center}
+
+\section{Bicicletas}
+En \textbf{Bicicletas}, seleccione cliente, tipo y marca; los tres datos son obligatorios. El color es opcional. Los selectores muestran nombres, para ayudar a elegir la relación correcta. La tabla permite buscar y filtrar bicicletas por cliente, tipo o marca; también permite editar y eliminar.
+
+En \textbf{Técnicos}, la cédula y el nombre son obligatorios; el consecutivo se asigna automáticamente. En \textbf{Marcas} y \textbf{Tipos de bicicleta}, el nombre es obligatorio. En \textbf{Repuestos}, son obligatorios el nombre, el precio unitario y la cantidad disponible; el precio y la cantidad no pueden ser negativos. Los nombres de marcas y tipos deben ser únicos.
+
+% CAPTURA: lista de bicicletas con sus relaciones.
+\begin{center}\fbox{\parbox[c][4cm][c]{0.88\linewidth}{\centering Lugar para captura: pantalla Bicicletas}}\end{center}
+
+\section{Órdenes de mantenimiento}
+Abra \textbf{Mantenimientos} y seleccione \textbf{Registrar orden}. Busque al cliente por cédula y elija una de sus bicicletas. Después seleccione el técnico e indique tipo de mantenimiento y fecha de entrada; junto con cliente y bicicleta son datos obligatorios. Observaciones, mano de obra y repuestos son opcionales; los valores deben ser no negativos. La fecha de salida es opcional mientras la orden esté pendiente; se requiere al marcarla como realizada y no puede ser anterior a la entrada.
+
+Puede agregar repuestos, su cantidad y el precio cobrado por unidad. KM0 muestra subtotales y total. Guardar la orden registra los datos y sus detalles. El inventario no descuenta existencias automáticamente. En la tabla puede buscar y filtrar órdenes, ver detalles, editar o eliminar una orden.
+
+% CAPTURA: formulario de orden con cliente y repuestos.
+\begin{center}\fbox{\parbox[c][4cm][c]{0.88\linewidth}{\centering Lugar para captura: formulario de orden}}\end{center}
+
+\section{Guardar o imprimir PDF}
+En Mantenimientos, seleccione una orden y use \textbf{Guardar orden PDF} para elegir el destino. \textbf{Comprobante informativo} crea un resumen del trabajo registrado. \textbf{Vista previa / imprimir PDF} abre un archivo temporal con el lector PDF predeterminado; desde ese programa puede imprimir.
+
+En \textbf{Reportes}, consulte la información y use \textbf{Guardar reporte en PDF} o \textbf{Vista previa / imprimir PDF}. El PDF representa las filas y filtros visibles. El comprobante de mantenimiento es informativo: no es factura ni constancia de pago.
+
+% CAPTURA: acciones PDF en Mantenimientos o Reportes.
+\begin{center}\fbox{\parbox[c][4cm][c]{0.88\linewidth}{\centering Lugar para captura: botones y vista previa PDF}}\end{center}
+
+\section{Importar y exportar Excel}
+En Inicio, abra \textbf{Importar datos desde Excel}. Elija el tipo de información, descargue la plantilla correspondiente y llénela. Seleccione el archivo, revise la hoja y pulse \textbf{Validar registros}. La pantalla separa registros nuevos, duplicados e inválidos. Al confirmar, los duplicados se omiten y los registros existentes no se sobrescriben.
+
+Abra \textbf{Exportar a Excel} para guardar una entidad o toda la información en un libro de ocho hojas. Los reportes también permiten exportar a Excel las filas consultadas y los filtros aplicados. Si el archivo de destino ya existe, KM0 solicita confirmación antes de reemplazarlo.
+
+% CAPTURA: importación validada o selección de exportación.
+\begin{center}\fbox{\parbox[c][4cm][c]{0.88\linewidth}{\centering Lugar para captura: Excel}}\end{center}
+
+\section{Respaldar y restaurar}
+Abra \textbf{Respaldos} y pulse \textbf{Crear respaldo}. KM0 guarda una copia verificada en \path{Documentos/TallerBicicletas/Respaldos}. Para restaurar, seleccione una copia y pulse \textbf{Restaurar respaldo seleccionado}. Revise la fecha y confirme solo si desea sustituir los datos actuales. Antes de restaurar se crea una copia de seguridad de los datos actuales.
+
+No abra KM0 ni otro programa que escriba en la base durante la restauración. La lista de KM0 acepta respaldos válidos creados dentro de su carpeta de respaldos.
+
+\subsection{Copiar respaldos a una memoria USB}
+Conecte la memoria USB, abra \textbf{Respaldos} y pulse \textbf{Abrir carpeta de respaldos}. Copie uno o más archivos \texttt{.db} a la memoria y espere a que termine la copia antes de retirarla. Guarde la USB en un lugar seguro. Para recuperar una copia desde otra instalación, coloque el archivo en la carpeta de respaldos de KM0 y use Restaurar.
+
+% CAPTURA: tabla de respaldos y carpeta abierta.
+\begin{center}\fbox{\parbox[c][4cm][c]{0.88\linewidth}{\centering Lugar para captura: pantalla Respaldos}}\end{center}
+
+\section{Solución de problemas}
+\begin{description}[style=nextline]
+\item[KM0 no inicia] Compruebe que tenga permiso para crear carpetas y archivos en Documentos. Revise \path{Documentos/TallerBicicletas/Logs/taller.log}.
+\item[La base ya está abierta] Cierre la otra ventana de KM0 y vuelva a iniciar.
+\item[No se abre el PDF] Compruebe que Windows tenga un lector PDF predeterminado. También puede abrir el archivo guardado desde el Explorador.
+\item[No se puede guardar Excel o PDF] Elija una carpeta con permiso de escritura y compruebe que el archivo no esté abierto en otra aplicación.
+\item[No aparece un respaldo] Use \textbf{Actualizar listado}. KM0 muestra copias válidas de su propia carpeta de respaldos.
+\item[La restauración no se puede completar] Cierre otros programas que usen la base, revise el mensaje y conserve los archivos de respaldo. No borre manualmente los archivos de recuperación indicados por KM0.
+\end{description}
+
+\end{document}

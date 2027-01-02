@@ -3,6 +3,7 @@
 import logging
 import sys
 from PySide6.QtWidgets import QApplication, QMessageBox
+from PySide6.QtGui import QIcon
 
 from taller_bicicletas.core.config import Settings
 from taller_bicicletas.core.logging_config import configure_logging
@@ -12,6 +13,7 @@ from taller_bicicletas.services.database_service import initialize_storage
 from taller_bicicletas.database.session import make_session_factory
 from taller_bicicletas.views.main_window import MainWindow
 from taller_bicicletas.views.theme import configure_application
+from taller_bicicletas.views.main_window import ICON_PATH
 
 logger = logging.getLogger(__name__)
 
@@ -26,6 +28,7 @@ def _handle_uncaught_exception(exc_type, exc_value, exc_traceback) -> None:
 def _run_application(settings: Settings, paths: AppPaths) -> int:
     app = QApplication.instance() or QApplication(sys.argv)
     configure_application(app)
+    app.setWindowIcon(QIcon(str(ICON_PATH)))
     configure_logging(paths.logs, settings.log_level)
     sys.excepthook = _handle_uncaught_exception
     try:
@@ -50,6 +53,7 @@ def main() -> int:
     except OSError:
         app = QApplication.instance() or QApplication(sys.argv)
         configure_application(app)
+        app.setWindowIcon(QIcon(str(ICON_PATH)))
         QMessageBox.critical(
             None,
             "No se pudo iniciar KM0",
@@ -63,11 +67,13 @@ def main() -> int:
     except InstanceLockError as exc:
         app = QApplication.instance() or QApplication(sys.argv)
         configure_application(app)
+        app.setWindowIcon(QIcon(str(ICON_PATH)))
         QMessageBox.critical(None, "No se pudo iniciar KM0", str(exc))
         return 1
     if not acquired:
         app = QApplication.instance() or QApplication(sys.argv)
         configure_application(app)
+        app.setWindowIcon(QIcon(str(ICON_PATH)))
         QMessageBox.warning(None, "KM0 ya está abierto", "Cierra la ventana de KM0 que ya está abierta antes de iniciar otra.")
         return 1
     try:

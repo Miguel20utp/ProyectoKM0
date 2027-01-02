@@ -129,7 +129,7 @@ class AdminPage(QWidget):
         text_block.addWidget(title_label)
         text_block.addWidget(description_label)
         heading.addLayout(text_block, 1)
-        self.new_button = QPushButton("＋  Registrar")
+        self.new_button = QPushButton("Registrar")
         self.new_button.setObjectName("primary")
         self.new_button.setMinimumWidth(170)
         heading.addWidget(self.new_button, 0, Qt.AlignVCenter)

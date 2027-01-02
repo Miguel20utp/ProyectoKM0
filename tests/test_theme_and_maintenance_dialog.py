@@ -2,7 +2,7 @@ import sys
 from datetime import date
 
 import pytest
-from PySide6.QtCore import QTimer, Qt
+from PySide6.QtCore import QDate, QTimer, Qt
 from PySide6.QtGui import QColor, QDesktopServices, QPalette
 from PySide6.QtWidgets import QApplication, QDialog, QDialogButtonBox, QFileDialog, QMessageBox, QPushButton, QScrollArea
 from sqlalchemy import select
@@ -31,6 +31,28 @@ def test_application_theme_overrides_dark_system_palette():
     assert "QDateEdit" in app.styleSheet()
     assert "QMessageBox" in app.styleSheet()
     assert not app.testAttribute(Qt.AA_DontUseNativeDialogs)
+    message = QMessageBox()
+    message.setStandardButtons(QMessageBox.Yes | QMessageBox.No | QMessageBox.Ok | QMessageBox.Cancel)
+    assert {button.text().replace("&", "") for button in message.buttons()} == {"Sí", "No", "Aceptar", "Cancelar"}
+
+
+def test_main_window_dialog_keeps_application_stylesheet(session_factory):
+    app = QApplication.instance() or QApplication([])
+    configure_application(app)
+    window = MainWindow(session_factory)
+    page = window.admin_pages["clientes"]
+
+    def inspect_dialog():
+        dialog = app.activeModalWidget()
+        assert isinstance(dialog, QDialog)
+        assert "__CHECKBOX_CHECKED_ICON__" not in app.styleSheet()
+        assert "QCheckBox::indicator:checked" in app.styleSheet()
+        dialog.reject()
+
+    QTimer.singleShot(0, inspect_dialog)
+    page.create_record()
+    window.close()
+    app.processEvents()
 
 
 def test_maintenance_dialog_keeps_actions_outside_scroll_and_has_compact_size(session_factory):
@@ -45,6 +67,32 @@ def test_maintenance_dialog_keeps_actions_outside_scroll_and_has_compact_size(se
     assert dialog.minimumHeight() <= 420
     assert dialog.entry.palette().color(QPalette.Base).name() == "#ffffff"
     dialog.close()
+    app.processEvents()
+
+
+def test_optional_date_filters_open_on_current_month_and_can_be_cleared(session_factory):
+    app = QApplication.instance() or QApplication([])
+    page = MaintenancePage(session_factory)
+    report = MainWindow(session_factory).stack.widget(9)
+    today = QDate.currentDate()
+    for control in (page.from_date, page.to_date, report.start, report.end):
+        assert control.date() == control.minimumDate()
+        calendar = control.calendarWidget()
+        assert (calendar.yearShown(), calendar.monthShown()) == (today.year(), today.month())
+        control.setDate(today)
+        control.setDate(control.minimumDate())
+        assert control.date() == control.minimumDate()
+    page.from_date.setDate(today)
+    page.to_date.setDate(today)
+    page.clear_dates_button.click()
+    assert page.from_date.date() == page.from_date.minimumDate()
+    assert page.to_date.date() == page.to_date.minimumDate()
+    report.start.setDate(today)
+    report.end.setDate(today)
+    report.clear_filters()
+    assert report.start.date() == report.start.minimumDate()
+    assert report.end.date() == report.end.minimumDate()
+    page.close()
     app.processEvents()
 
 

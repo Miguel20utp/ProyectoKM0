@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 
 from pathlib import Path
+import PySide6
 
 project = Path(SPECPATH)
 
@@ -8,7 +9,11 @@ a = Analysis(
     [str(project / "ProyectoKM0.py")],
     pathex=[str(project)],
     binaries=[],
-    datas=[(str(project / "taller_bicicletas" / "views" / "checkbox_checked.svg"), "taller_bicicletas/views")],
+    datas=[
+        (str(project / "taller_bicicletas" / "views" / "checkbox_checked.svg"), "taller_bicicletas/views"),
+        (str(project / "taller_bicicletas" / "resources" / "km0.ico"), "taller_bicicletas/resources"),
+        (str(Path(PySide6.__file__).parent / "translations" / "qtbase_es.qm"), "translations"),
+    ],
     hiddenimports=[],
     hookspath=[],
     hooksconfig={},
@@ -24,6 +29,7 @@ exe = EXE(
     [],
     exclude_binaries=True,
     name="KM0",
+    icon=str(project / "taller_bicicletas" / "resources" / "km0.ico"),
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,

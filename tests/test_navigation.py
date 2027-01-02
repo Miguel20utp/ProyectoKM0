@@ -17,7 +17,7 @@ def test_navigation_covers_all_sections_and_switches_page():
     assert window.stack.count() == len(SECTIONS)
     window.navigate(3)
     assert window.stack.currentIndex() == 3
-    assert window.windowTitle() == "Taller Bicicletas | Gestión"
+    assert window.windowTitle() == "Taller Bicicletas | KM0 1.0.0"
     window.close()
     app.processEvents()
 

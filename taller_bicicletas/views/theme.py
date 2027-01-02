@@ -1,13 +1,20 @@
 """Paleta clara y estilos compartidos, sin depender del tema de Windows."""
 
+import sys
 from pathlib import Path
 
+import PySide6
+from PySide6.QtCore import QTranslator, Qt
 from PySide6.QtGui import QColor, QPalette
 
 
 def configure_application(app):
-    """Fija Fusion y una paleta clara antes de crear ventanas o mensajes."""
+    """Configura estilo y traducciones antes de crear ventanas o mensajes."""
     app.setStyle("Fusion")
+    translations = Path(getattr(sys, "_MEIPASS", Path(PySide6.__file__).resolve().parent)) / "translations"
+    translator = QTranslator(app)
+    if translator.load(str(translations / "qtbase_es.qm")):
+        app.installTranslator(translator)
     palette = QPalette()
     palette.setColor(QPalette.Window, QColor("#F1F2F4"))
     palette.setColor(QPalette.WindowText, QColor("#25272B"))
@@ -25,7 +32,8 @@ def configure_application(app):
     palette.setColor(QPalette.Disabled, QPalette.Text, QColor("#85888E"))
     palette.setColor(QPalette.Disabled, QPalette.ButtonText, QColor("#85888E"))
     app.setPalette(palette)
-    checked_icon = Path(__file__).with_name("checkbox_checked.svg").as_posix()
+    resource_root = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parents[2]))
+    checked_icon = (resource_root / "taller_bicicletas" / "views" / "checkbox_checked.svg").as_posix()
     app.setStyleSheet(APP_STYLESHEET.replace("__CHECKBOX_CHECKED_ICON__", checked_icon))
 
 APP_STYLESHEET = """

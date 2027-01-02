@@ -4,7 +4,7 @@ import logging
 from pathlib import Path
 
 from PySide6.QtWidgets import (
-    QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton,
+    QApplication, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPushButton,
     QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
 )
 
@@ -18,7 +18,10 @@ class ImportPage(QDialog):
         super().__init__(parent)
         self.session_factory = session_factory
         self.setWindowTitle("Importar desde Excel")
-        self.resize(1060, 760)
+        screen = QApplication.primaryScreen()
+        available = screen.availableGeometry() if screen else None
+        self.resize(min(1060, available.width()) if available else 1060,
+                    min(760, available.height()) if available else 760)
         self.path = None
         self.analysis = None
         self.setObjectName("content")

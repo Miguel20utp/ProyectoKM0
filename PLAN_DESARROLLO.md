@@ -132,12 +132,28 @@ Instalar con `python -m pip install -r requirements-dev.txt` y ejecutar `python 
 ### Fase 5.2 — Endurecimiento, empaquetado, validación y entrega
 
 - `configure_logging` escribe en el archivo de Logs y tiene cobertura para `sys.stderr is None`; el inicio informa si falla la preparación de las carpetas de Documentos.
-- `KM0.spec` y `construir_windows.ps1` empaquetan en modo carpeta y sin consola. `build/` y `dist/` están excluidos de Git.
+- `KM0.spec` y `construir_windows.ps1` empaquetan en modo carpeta y sin consola. El ejecutable incluye el icono KM0 y la traducción española de Qt. `build/` y `dist/` están excluidos de Git.
+- La versión se define en `taller_bicicletas.__version__` y se muestra en el título de la ventana. `instalador/KM0.iss` define el instalador Inno Setup en español, por usuario, con acceso al menú Inicio y acceso opcional al escritorio. `construir_instalador.ps1` lee la versión y se detiene si no encuentra ISCC.
+- `docs/MANUAL.tex` describe instalación, clientes, bicicletas, órdenes, PDF, Excel, respaldos, restauración, copia a USB y solución de problemas. Incluye recuadros pendientes para capturas.
 - La suite completa ejecutada en esta revisión: **157 passed, 1 skipped**. La prueba omitida requiere enlaces simbólicos no disponibles en el entorno. Se añadieron pruebas de clic para “Vista previa / imprimir PDF”, “Guardar orden PDF” y “Comprobante informativo”; comprueban la creación del documento y fallan si se captura una excepción de slot. Otra prueba pulsa todos los botones habilitados de las pantallas y también falla ante excepciones capturadas de slots.
 - Se corrigió el uso de `Path` en los diálogos de guardado PDF. El atributo interno del estado del diálogo de mantenimiento pasó de `self.done` a `self.done_check`, dejando libre `QDialog.done`; se conserva el registro opcional de fecha de salida y se valida al marcar el mantenimiento como realizado.
-- Se mantiene la paleta clara y se retiró `AA_DontUseNativeDialogs` para permitir los selectores nativos de Windows. La ruta del icono SVG de casilla va entre comillas en `url()`.
+- Se mantiene la paleta clara y los diálogos de archivo de Qt se muestran en español mediante `qtbase_es.qm`. La ruta del icono SVG de casilla va entre comillas en `url()`.
 - Se ejecutó una revisión equivalente de nombres globales sin definir mediante `symtable` porque `pyflakes` no está instalado en `.venv`; no se encontraron incidencias. También pasó `compileall`.
-- El ejecutable se reconstruyó con el script del proyecto en `dist/KM0/KM0.exe`. No se hizo una validación manual de arranque o flujos del ejecutable en esta revisión.
+- El ejecutable se construye con `construir_windows.ps1` en `dist/KM0/KM0.exe`. La traducción estándar de Qt se empaqueta como `translations/qtbase_es.qm`.
 - La fecha de salida de mantenimiento es opcional en órdenes pendientes y obligatoria cuando se marcan como realizadas. La documentación de uso describe este comportamiento y el tema claro.
-- No se cambió el esquema de SQLite ni se agregaron funciones de facturación, pagos o descuento de existencias. La fase sigue pendiente de validación manual del paquete y auditoría independiente.
-- Validación manual posterior del ejecutable en el equipo de desarrollo, sin incidencias pendientes. Falta probar en un equipo sin Python.
+- No se cambió el esquema de SQLite ni se agregaron funciones de facturación, pagos o descuento de existencias. La validación del instalador depende de Inno Setup 6 y de una instalación real de Windows.
+- Validación actual: `python -m pytest -q` — **157 passed, 1 skipped**; la omitida requiere enlaces simbólicos, no disponibles en este entorno. Se reconstruyó `dist/KM0/KM0.exe` y se abrió durante una prueba de humo con `TALLER_DOCUMENTS_DIR` temporal; creó SQLite en esa carpeta y permaneció en ejecución hasta cerrarlo.
+- Se recorrieron las pantallas y formularios con Qt a 1366 × 768 al 100 % y con un área lógica equivalente a 1093 × 614 al 125 %, usando SQLite temporal. Se reacomodaron las acciones de Mantenimientos y Reportes, se corrigieron glifos sin soporte y se muestran las fechas en formato día/mes/año. La barra lateral se desplaza para mantener accesibles todas las secciones.
+- Inno Setup 7 se encontró en `C:\Program Files\Inno Setup 7\ISCC.exe`. La primera prueba halló que Windows no tenía registrada la ruta de shell `Local AppData`; el instalador ahora toma `LOCALAPPDATA` y conserva la instalación por usuario. Se instaló en una carpeta temporal, se abrió KM0, se insertó un cliente marcador, se actualizó encima, se abrió de nuevo y se desinstaló. El programa se quitó y `documents/TallerBicicletas/taller_bicicletas.sqlite3` conservó el cliente `KM0-PRUEBA-1` (`Registro de prueba Inno`).
+- No se compiló `docs/MANUAL.tex` en Overleaf ni se validó el ejecutable en otro equipo sin Python.
+
+
+### Correcciones de interfaz y documentación — 2027-01-01
+
+- `MainWindow` ya no reemplaza la hoja de estilos global con una copia que deje sin sustituir `__CHECKBOX_CHECKED_ICON__`. Se añadió cobertura que abre el diálogo de cliente desde la ventana principal y comprueba el estilo activo.
+- Los filtros Desde/Hasta de Mantenimientos y Reportes conservan el estado vacío, abren el calendario en el mes en curso y permiten limpiar las fechas; Mantenimientos incluye la acción “Limpiar fechas”.
+- Se retiró `AA_DontUseNativeDialogs`. Los selectores de archivos vuelven a los diálogos nativos de Windows y se conserva la traducción `qtbase_es` para los botones estándar.
+- El manual aclara los campos obligatorios de Clientes, Técnicos, Bicicletas, Marcas, Tipos, Repuestos y Mantenimientos. Las rutas largas se componen con `\path` para evitar desbordes.
+- Verificación: `python -m pytest -q -p no:cacheprovider --basetemp .pytest-tmp` — **159 passed, 1 skipped**. La omitida requiere enlaces simbólicos no disponibles en este entorno.
+- `construir_windows.ps1` reconstruyó `dist/KM0/KM0.exe`; `construir_instalador.ps1` compiló `dist/KM0-Instalador-1.0.0.exe` con Inno Setup 7.1.1.
+- No se hizo una prueba de instalación y arranque del instalador nuevo, ni se compiló el manual con LaTeX/Overleaf.

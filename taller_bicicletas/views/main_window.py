@@ -3,8 +3,9 @@
 from pathlib import Path
 
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
-    QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow, QPushButton,
+    QApplication, QFrame, QGridLayout, QHBoxLayout, QLabel, QMainWindow, QPushButton,
     QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -15,7 +16,9 @@ from taller_bicicletas.views.import_pages import ImportPage
 from taller_bicicletas.views.export_pages import ExportPage
 from taller_bicicletas.views.report_pages import ReportPage
 from taller_bicicletas.views.backup_pages import BackupPage
-from taller_bicicletas.views.theme import APP_STYLESHEET
+from taller_bicicletas import __version__
+
+ICON_PATH = Path(__file__).resolve().parents[1] / "resources" / "km0.ico"
 
 MODULES = {
     "Clientes": "clientes", "Técnicos": "tecnicos", "Bicicletas": "bicicletas",
@@ -35,11 +38,15 @@ class MainWindow(QMainWindow):
         self.session_factory = session_factory
         if engine is None and session_factory is not None:
             engine = session_factory.kw.get("bind")
-        self.setWindowTitle("Taller Bicicletas | Gestión")
-        self.resize(1366, 820)
-        self.setMinimumSize(1040, 680)
-        self.setStyleSheet(APP_STYLESHEET)
-
+        self.setWindowTitle(f"Taller Bicicletas | KM0 {__version__}")
+        self.setWindowIcon(QIcon(str(ICON_PATH)))
+        self.setMinimumSize(860, 560)
+        screen = QApplication.primaryScreen()
+        available = screen.availableGeometry() if screen else None
+        if available and available.width() >= 1000 and available.height() >= 600:
+            self.resize(min(1366, available.width()), min(768, available.height()))
+        else:
+            self.resize(1366, 768)
         shell = QWidget()
         layout = QHBoxLayout(shell)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -50,7 +57,7 @@ class MainWindow(QMainWindow):
         side_layout = QVBoxLayout(sidebar)
         side_layout.setContentsMargins(12, 10, 12, 16)
         side_layout.setSpacing(3)
-        brand = QLabel("🚲  KM0")
+        brand = QLabel("KM0")
         brand.setObjectName("brand")
         side_layout.addWidget(brand)
         caption = QLabel("MENÚ PRINCIPAL")
@@ -70,9 +77,9 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         self.buttons = []
         self.admin_pages = {}
-        for index, (name, icon) in enumerate(SECTIONS):
+        for index, (name, _icon) in enumerate(SECTIONS):
             enabled = name != "Respaldos" or engine is not None
-            button = QPushButton(f"{icon}   {name}")
+            button = QPushButton(name)
             button.setObjectName("nav")
             button.setProperty("active", index == 0)
             button.setEnabled(enabled)

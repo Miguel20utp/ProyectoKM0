@@ -8,7 +8,7 @@ from pathlib import Path
 from PySide6.QtCore import QDate, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import (
-    QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
+    QApplication, QCheckBox, QComboBox, QDateEdit, QDialog, QDialogButtonBox, QDoubleSpinBox, QFileDialog,
     QFormLayout, QFrame, QGridLayout, QHBoxLayout, QLabel, QLineEdit,
     QMessageBox, QPushButton, QScrollArea, QSpinBox, QTableWidget, QTableWidgetItem,
     QVBoxLayout, QWidget,
@@ -29,6 +29,18 @@ def _qdate(value):
 def _python_date(widget):
     value = widget.date()
     return date(value.year(), value.month(), value.day())
+
+
+def _optional_date_edit(placeholder):
+    control = QDateEdit()
+    control.setCalendarPopup(True)
+    control.setDisplayFormat("dd/MM/yyyy")
+    control.setMinimumDate(QDate(1900, 1, 1))
+    control.setMaximumDate(QDate(2999, 12, 31))
+    control.setSpecialValueText(placeholder)
+    control.setDate(control.minimumDate())
+    control.calendarWidget().setCurrentPage(QDate.currentDate().year(), QDate.currentDate().month())
+    return control
 
 
 class PartDialog(QDialog):
@@ -73,8 +85,11 @@ class MaintenanceDialog(QDialog):
         self.parts = []
         self.detail_values = []
         self.setWindowTitle("Editar orden de servicio" if record else "Registrar orden de servicio")
-        self.resize(860, 540)
+        screen = QApplication.primaryScreen()
+        available = screen.availableGeometry() if screen else None
         self.setMinimumSize(620, 420)
+        self.resize(min(860, available.width()) if available else 860,
+                    min(540, available.height()) if available else 540)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(18, 14, 18, 14)
         outer.setSpacing(8)
@@ -110,9 +125,9 @@ class MaintenanceDialog(QDialog):
         self.technician = QComboBox()
         self.kind = QLineEdit(); self.kind.setPlaceholderText("Ejemplo: mantenimiento preventivo")
         self.observations = QLineEdit()
-        self.entry = QDateEdit(); self.entry.setCalendarPopup(True); self.entry.setDisplayFormat("yyyy-MM-dd"); self.entry.setDate(QDate.currentDate())
+        self.entry = QDateEdit(); self.entry.setCalendarPopup(True); self.entry.setDisplayFormat("dd/MM/yyyy"); self.entry.setDate(QDate.currentDate())
         self.has_exit = QCheckBox("Registrar fecha de salida")
-        self.exit_date = QDateEdit(); self.exit_date.setCalendarPopup(True); self.exit_date.setDisplayFormat("yyyy-MM-dd"); self.exit_date.setDate(QDate.currentDate()); self.exit_date.setEnabled(False)
+        self.exit_date = QDateEdit(); self.exit_date.setCalendarPopup(True); self.exit_date.setDisplayFormat("dd/MM/yyyy"); self.exit_date.setDate(QDate.currentDate()); self.exit_date.setEnabled(False)
         self.done_check = QCheckBox("Mantenimiento realizado")
         self.labor = QDoubleSpinBox(); self.labor.setDecimals(2); self.labor.setRange(0, 99999999.99); self.labor.setPrefix("$ ")
         for label, widget in (("Técnico", self.technician), ("Tipo de mantenimiento", self.kind), ("Observaciones", self.observations), ("Fecha de entrada", self.entry)):
@@ -232,25 +247,32 @@ class MaintenancePage(QWidget):
         title = QLabel("Mantenimientos"); title.setObjectName("title")
         subtitle = QLabel("Registra, consulta y actualiza las órdenes de servicio del taller."); subtitle.setObjectName("subtitle")
         text.addWidget(title); text.addWidget(subtitle); heading.addLayout(text, 1)
-        self.new_button = QPushButton("＋  Registrar orden"); self.new_button.setObjectName("primary"); heading.addWidget(self.new_button); root.addLayout(heading)
+        self.new_button = QPushButton("Registrar orden"); self.new_button.setObjectName("primary"); heading.addWidget(self.new_button); root.addLayout(heading)
         filters = QHBoxLayout(); self.search = QLineEdit(); self.search.setPlaceholderText("Buscar por orden, cédula o nombre del cliente"); self.search.setClearButtonEnabled(True)
         self.status = QComboBox(); self.status.addItems(("Todos", "Pendiente", "Realizado"))
-        self.from_date = QDateEdit(); self.from_date.setCalendarPopup(True); self.from_date.setDisplayFormat("yyyy-MM-dd"); self.from_date.setSpecialValueText("Desde"); self.from_date.setDate(QDate(1900, 1, 1))
-        self.to_date = QDateEdit(); self.to_date.setCalendarPopup(True); self.to_date.setDisplayFormat("yyyy-MM-dd"); self.to_date.setSpecialValueText("Hasta"); self.to_date.setDate(QDate(2999, 12, 31))
-        for widget in (self.search, self.status, self.from_date, self.to_date): filters.addWidget(widget)
+        self.from_date = _optional_date_edit("Desde")
+        self.to_date = _optional_date_edit("Hasta")
+        self.clear_dates_button = QPushButton("Limpiar fechas")
+        self.clear_dates_button.setObjectName("secondary")
+        for widget in (self.search, self.status, self.from_date, self.to_date, self.clear_dates_button): filters.addWidget(widget)
         root.addLayout(filters)
         self.table = QTableWidget(0, 8); self.table.setHorizontalHeaderLabels(("Orden", "Cliente", "Bicicleta", "Técnico", "Entrada", "Salida", "Estado", "Total")); self.table.setAlternatingRowColors(True); self.table.setSelectionBehavior(QTableWidget.SelectRows); self.table.setSelectionMode(QTableWidget.SingleSelection); self.table.setEditTriggers(QTableWidget.NoEditTriggers); self.table.verticalHeader().setVisible(False); self.table.horizontalHeader().setStretchLastSection(True); root.addWidget(self.table, 1)
-        actions = QHBoxLayout(); actions.addStretch(1); self.preview_pdf_button = QPushButton("Vista previa / imprimir PDF"); self.preview_pdf_button.setObjectName("secondary"); self.save_pdf_button = QPushButton("Guardar orden PDF"); self.save_pdf_button.setObjectName("secondary"); self.summary_pdf_button = QPushButton("Comprobante informativo"); self.summary_pdf_button.setObjectName("secondary"); self.view_button = QPushButton("Ver detalles"); self.view_button.setObjectName("secondary"); self.edit_button = QPushButton("Editar orden"); self.edit_button.setObjectName("secondary"); self.delete_button = QPushButton("Eliminar orden"); self.delete_button.setObjectName("danger")
-        for button in (self.preview_pdf_button, self.save_pdf_button, self.summary_pdf_button, self.view_button, self.edit_button, self.delete_button): actions.addWidget(button)
+        actions = QGridLayout(); actions.setHorizontalSpacing(8); actions.setVerticalSpacing(8); self.preview_pdf_button = QPushButton("Vista previa / imprimir PDF"); self.preview_pdf_button.setObjectName("secondary"); self.save_pdf_button = QPushButton("Guardar orden PDF"); self.save_pdf_button.setObjectName("secondary"); self.summary_pdf_button = QPushButton("Comprobante informativo"); self.summary_pdf_button.setObjectName("secondary"); self.view_button = QPushButton("Ver detalles"); self.view_button.setObjectName("secondary"); self.edit_button = QPushButton("Editar orden"); self.edit_button.setObjectName("secondary"); self.delete_button = QPushButton("Eliminar orden"); self.delete_button.setObjectName("danger")
+        for position, button in enumerate((self.preview_pdf_button, self.save_pdf_button, self.summary_pdf_button, self.view_button, self.edit_button, self.delete_button)): actions.addWidget(button, position // 3, position % 3)
         root.addLayout(actions)
         self.new_button.clicked.connect(self.create_record); self.edit_button.clicked.connect(self.edit_record); self.view_button.clicked.connect(self.view_record); self.delete_button.clicked.connect(self.delete_record); self.table.cellDoubleClicked.connect(lambda *_: self.view_record())
         self.preview_pdf_button.clicked.connect(self.preview_pdf); self.save_pdf_button.clicked.connect(self.save_pdf); self.summary_pdf_button.clicked.connect(self.save_summary_pdf)
+        self.clear_dates_button.clicked.connect(self.clear_dates)
         self.search.textChanged.connect(self.refresh); self.status.currentTextChanged.connect(self.refresh); self.from_date.dateChanged.connect(self.refresh); self.to_date.dateChanged.connect(self.refresh)
         self.refresh()
 
+    def clear_dates(self):
+        self.from_date.setDate(self.from_date.minimumDate())
+        self.to_date.setDate(self.to_date.minimumDate())
+
     def refresh(self):
         start = None if self.from_date.date() == QDate(1900, 1, 1) else _python_date(self.from_date)
-        end = None if self.to_date.date() == QDate(2999, 12, 31) else _python_date(self.to_date)
+        end = None if self.to_date.date() == QDate(1900, 1, 1) else _python_date(self.to_date)
         with self.session_factory() as session:
             self._records = MaintenanceService(session).list(self.search.text(), self.status.currentText(), start, end)
             self.table.setRowCount(len(self._records))
